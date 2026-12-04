@@ -58,6 +58,8 @@
   const now = () => new Date(Date.now() + nowOffset);
 
   const subj = (id) => Store.subject(id);
+  /** علامة المادة: مربع صغير بلون المادة (بديل الإيموجي) */
+  const mk = (x) => (x ? `<i class="sm-mark" style="--c:${x.color}"></i>` : '');
   const curSection = () => D.sections.find((s) => s.id === state.section) || D.sections[0];
   const forSection = (item) => !item.section || item.section === 'all' || item.section === state.section;
   const classPeriods = () => D.periods.filter((p) => p.kind === 'class');
@@ -88,23 +90,23 @@
   }
   const subjectOptions = (sel, withAll = true, allLabel = 'كل المواد') =>
     (withAll ? `<option value="all">${allLabel}</option>` : '') +
-    D.subjects.map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${s.icon} ${esc(s.name)}</option>`).join('');
+    D.subjects.map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
 
   /* ======================================================================
      2) جواز MYP — النقاط والأوسمة (محلي على جهاز الطالب)
      ====================================================================== */
   const BADGES = [
-    { id: 'first', name: 'خطوة أولى', emoji: '🌱', lp: 'مقدام', test: (s) => s.visits >= 1, hint: 'زر المنصة لأول مرة' },
-    { id: 'streak', name: 'مواظب', emoji: '📅', lp: 'متوازن', test: (s, p) => p.days.length >= 3, hint: 'زر المنصة في 3 أيام مختلفة' },
-    { id: 'reader', name: 'قارئ نهم', emoji: '📚', lp: 'مطّلع', test: (s) => s.files >= 5, hint: 'عاين 5 ملفات من الخزنة' },
-    { id: 'inquirer', name: 'مستقصٍ', emoji: '🔎', lp: 'باحث', test: (s) => s.inquiry >= 3, hint: 'ولّد أسئلة استقصاء 3 مرات' },
-    { id: 'focus', name: 'مركّز', emoji: '🎯', lp: 'متأمّل', test: (s) => s.pomodoro >= 2, hint: 'أكمل جلستي بومودورو' },
-    { id: 'planner', name: 'مخطط ذكي', emoji: '🧮', lp: 'مفكّر', test: (s) => s.calc >= 3, hint: 'استخدم حاسبة المعايير 3 مرات' },
-    { id: 'wise', name: 'حكيم', emoji: '🦉', lp: 'منفتح', test: (s) => s.wisdom >= 5, hint: 'اقلب 5 بطاقات من أخطاء الأبطال' },
-    { id: 'early', name: 'صباحي', emoji: '☀️', lp: 'متواصل', test: (s) => s.stories >= 5, hint: 'شاهد 5 قصص من كبسولة الصباح' },
-    { id: 'explorer', name: 'مستكشف', emoji: '🧭', lp: 'راعٍ', test: (s) => s.events >= 2, hint: 'أبدِ اهتمامك بفعاليتين' },
-    { id: 'catchup', name: 'لا شيء يفوتني', emoji: '✅', lp: 'مبدئي', test: (s) => s.caught >= 3, hint: 'عوّض 3 حصص فائتة' },
-    { id: 'legend', name: 'أسطورة MYP', emoji: '🏆', lp: '', test: (s, p) => p.badges.length >= 7, hint: 'اجمع 7 أوسمة' }
+    { id: 'first', name: 'خطوة أولى', emoji: '', lp: 'مقدام', test: (s) => s.visits >= 1, hint: 'زر المنصة لأول مرة' },
+    { id: 'streak', name: 'مواظب', emoji: '', lp: 'متوازن', test: (s, p) => p.days.length >= 3, hint: 'زر المنصة في 3 أيام مختلفة' },
+    { id: 'reader', name: 'قارئ نهم', emoji: '', lp: 'مطّلع', test: (s) => s.files >= 5, hint: 'عاين 5 ملفات من الخزنة' },
+    { id: 'inquirer', name: 'مستقصٍ', emoji: '', lp: 'باحث', test: (s) => s.inquiry >= 3, hint: 'ولّد أسئلة استقصاء 3 مرات' },
+    { id: 'focus', name: 'مركّز', emoji: '', lp: 'متأمّل', test: (s) => s.pomodoro >= 2, hint: 'أكمل جلستي بومودورو' },
+    { id: 'planner', name: 'مخطط ذكي', emoji: '', lp: 'مفكّر', test: (s) => s.calc >= 3, hint: 'استخدم حاسبة المعايير 3 مرات' },
+    { id: 'wise', name: 'حكيم', emoji: '', lp: 'منفتح', test: (s) => s.wisdom >= 5, hint: 'اقلب 5 بطاقات من أخطاء الأبطال' },
+    { id: 'early', name: 'صباحي', emoji: '', lp: 'متواصل', test: (s) => s.stories >= 5, hint: 'شاهد 5 قصص من كبسولة الصباح' },
+    { id: 'explorer', name: 'مستكشف', emoji: '', lp: 'راعٍ', test: (s) => s.events >= 2, hint: 'أبدِ اهتمامك بفعاليتين' },
+    { id: 'catchup', name: 'لا شيء يفوتني', emoji: '', lp: 'مبدئي', test: (s) => s.caught >= 3, hint: 'عوّض 3 حصص فائتة' },
+    { id: 'legend', name: 'أسطورة MYP', emoji: '', lp: '', test: (s, p) => p.badges.length >= 7, hint: 'اجمع 7 أوسمة' }
   ];
   const LEVELS = [
     { min: 0, name: 'مبتدئ فضولي' }, { min: 60, name: 'باحث صاعد' }, { min: 150, name: 'مفكّر ناقد' },
@@ -123,7 +125,7 @@
       const newOnes = BADGES.filter((b) => !p.badges.includes(b.id) && b.test(Object.assign({ visits: 0, files: 0, inquiry: 0, pomodoro: 0, calc: 0, wisdom: 0, stories: 0, events: 0, caught: 0 }, p.stats), p));
       newOnes.forEach((b) => { p.badges.push(b.id); p.points += 20; });
       this.save(p);
-      if (!silent) newOnes.forEach((b, i) => setTimeout(() => celebrate(`${b.emoji} وسام جديد: ${b.name} (+20)`), 300 + i * 900));
+      if (!silent) newOnes.forEach((b, i) => setTimeout(() => celebrate(`وسام جديد: ${b.name} (+20)`), 300 + i * 900));
       if (state.route === 'passport') renderPassport();
       return p;
     },
@@ -143,7 +145,7 @@
   function celebrate(msg) {
     toast(msg, 'ok', 3200);
     const host = document.createElement('div'); host.className = 'confetti'; document.body.appendChild(host);
-    const colors = ['#7c5cff', '#22d3ee', '#f472b6', '#f59e0b', '#10b981'];
+    const colors = ['#1D4ED8', '#3B82F6', '#9CA3AF', '#111827', '#D1D5DB'];
     for (let i = 0; i < 40; i++) {
       const c = document.createElement('i');
       c.style.cssText = `--x:${(Math.random() - .5) * 600}px;--y:${-200 - Math.random() * 300}px;--r:${Math.random() * 720}deg;background:${colors[i % 5]};left:50%;animation-delay:${Math.random() * .2}s`;
@@ -209,14 +211,14 @@
     const n = now(); const h = n.getHours();
     $('#heroGreeting').textContent = h < 12 ? 'صباح الخير' : h < 17 ? 'نهارك سعيد' : 'مساء الخير';
     const p = Passport.get();
-    if (p.name) $('#heroGreeting').textContent += '، ' + p.name.split(' ')[0];
+    if (p.name) $('#heroGreeting').textContent += '،' + p.name.split(' ')[0];
     $('#heroDate').textContent = fmtFull(n);
     const isWeekend = n.getDay() > 4;
     const hol = holidayOn(startOfDay(n));
     const sec = curSection();
     let sub = `${sec ? sec.myp + ' · ' + sec.name : ''}`;
-    if (hol) sub = `${hol.emoji} اليوم ${hol.title} — استمتع بإجازتك!`;
-    else if (isWeekend) sub = 'عطلة نهاية الأسبوع 🌴 — استرح، وراجع خطتك للأسبوع القادم بهدوء.';
+    if (hol) sub = `اليوم ${hol.title} — استمتع بإجازتك.`;
+    else if (isWeekend) sub = 'عطلة نهاية الأسبوع — استرح، وراجع خطتك للأسبوع القادم بهدوء.';
     $('#heroSub').textContent = sub;
     $('#sectionSelect').innerHTML = D.sections.map((s) => `<option value="${s.id}" ${s.id === state.section ? 'selected' : ''}>${esc(s.myp)} — ${esc(s.name)}</option>`).join('');
   }
@@ -229,31 +231,31 @@
       const isToday = sameDay(day, now());
       const rows = classPeriods().map((p, i) => ({ p, sl: slot(state.section, day.getDay(), i) })).filter((x) => x.sl);
       list.push({
-        id: 'auto-schedule', emoji: '🗓️', ring: '#7c5cff', label: 'جدولي',
+        id: 'auto-schedule', ic: 'calendar', emoji: '', ring: '#7c5cff', label: 'جدولي',
         title: isToday ? 'جدولك اليوم' : `جدول ${DAY_NAMES[day.getDay()]}`,
-        html: `<p class="st-sub">${fmtDate(day)}</p><ul class="st-list">${rows.map((x) => `<li><span class="st-time en">${x.p.start}</span><span>${x.sl.s.icon}</span><b>${esc(x.sl.s.name)}</b></li>`).join('')}</ul>`
+        html: `<p class="st-sub">${fmtDate(day)}</p><ul class="st-list">${rows.map((x) => `<li><span class="st-time en">${x.p.start}</span><span>${mk(x.sl.s)}</span><b>${esc(x.sl.s.name)}</b></li>`).join('')}</ul>`
       });
     }
     const due = D.assessments.filter(forSection).filter((a) => { const d = daysBetween(now(), parseDate(a.date)); return d >= 0 && d <= 7; }).sort((a, b) => a.date.localeCompare(b.date));
     list.push({
-      id: 'auto-due', emoji: '⏰', ring: '#f43f5e', label: 'تسليمات',
-      title: due.length ? `${due.length} تقييمات خلال 7 أيام` : 'لا تسليمات قريبة 🎉',
-      html: due.length ? `<ul class="st-list">${due.map((a) => `<li><span class="st-pill">${relDay(a.date, now())}</span><span>${subj(a.subject).icon}</span><b>${esc(a.title)}</b></li>`).join('')}</ul>` : '<p class="st-big">استغل الوقت في مراجعة خفيفة أو قراءة ممتعة 📖</p>'
+      id: 'auto-due', ic: 'flame', emoji: '', ring: '#f43f5e', label: 'تسليمات',
+      title: due.length ? `${due.length} تقييمات خلال 7 أيام` : 'لا تسليمات قريبة',
+      html: due.length ? `<ul class="st-list">${due.map((a) => `<li><span class="st-pill">${relDay(a.date, now())}</span><span>${mk(subj(a.subject))}</span><b>${esc(a.title)}</b></li>`).join('')}</ul>` : '<p class="st-big">استغل الوقت في مراجعة خفيفة أو قراءة ممتعة</p>'
     });
     const term = dailyPick(D.terms, now());
     if (term) list.push({
-      id: 'auto-term', emoji: '💡', ring: '#22d3ee', label: 'مصطلح IB',
+      id: 'auto-term', ic: 'bulb', emoji: '', ring: '#22d3ee', label: 'مصطلح IB',
       title: 'مصطلح IB اليوم',
       html: `<p class="st-term en">${esc(term.en)}</p><p class="st-term-ar">${esc(term.ar)}</p><p class="st-big">${esc(term.def)}</p>${term.example ? `<p class="st-ex">مثال: ${esc(term.example)}</p>` : ''}`
     });
     const cd = countdownItems('mine').find((c) => c.status !== 'past');
     if (cd) list.push({
-      id: 'auto-cd', emoji: cd.emoji || '⏳', ring: '#f59e0b', label: 'العد',
+      id: 'auto-cd', ic: 'clock', emoji: cd.emoji || '', ring: '#f59e0b', label: 'العد',
       title: cd.title,
       html: `<p class="st-count">${Math.max(0, daysBetween(now(), cd.startD))}</p><p class="st-big">${cd.status === 'ongoing' ? 'جارٍ الآن' : 'يوماً متبقياً'}</p><p class="st-sub">${fmtRange(cd.start, cd.end)}</p>`
     });
     D.stories.filter((s) => s.active !== false).forEach((s) => list.push({
-      id: s.id, emoji: s.emoji || '✨', ring: s.color || '#f472b6', label: s.title.split(' ')[0], title: s.title, color: s.color,
+      id: s.id, ic: 'sparkles', emoji: s.emoji || '', ring: s.color || '#f472b6', label: s.title.split(' ')[0], title: s.title, color: s.color,
       html: `<p class="st-big">${esc(s.body)}</p>`
     }));
     return list;
@@ -265,7 +267,7 @@
     const seenToday = seen[key] || [];
     $('#storiesRow').innerHTML = stories.map((s, i) => `
       <button class="story ${seenToday.includes(s.id) ? 'seen' : ''}" data-story="${i}" style="--ring:${s.ring}">
-        <span class="story-ring"><span class="story-emoji">${s.emoji}</span></span>
+        <span class="story-ring"><span class="story-emoji">${icon(s.ic)}</span></span>
         <small>${esc(s.label)}</small>
       </button>`).join('');
   }
@@ -295,11 +297,11 @@
     function show() {
       const s = stories[i];
       $$('.sv-bars span', el).forEach((b, j) => { b.classList.toggle('done', j < i); b.classList.toggle('cur', j === i); b.querySelector('i').style.width = j < i ? '100%' : '0%'; });
-      $('.sv-avatar', el).textContent = s.emoji;
+      $('.sv-avatar', el).innerHTML = icon(s.ic);
       $('.sv-label', el).textContent = s.label;
       const card = $('.sv-card', el);
       card.style.setProperty('--sc', s.ring);
-      card.innerHTML = `<div class="sv-emoji">${s.emoji}</div><h3>${esc(s.title)}</h3>${s.html}`;
+      card.innerHTML = `<div class="sv-emoji">${icon(s.ic)}</div><h3>${esc(s.title)}</h3>${s.html}`;
       card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
       markSeen(s.id);
       elapsed = 0; startT = performance.now(); paused = false;
@@ -363,7 +365,7 @@
               ${lessons.map((l) => { const s = subj(l.subject); return `
                 <li style="--c:${s.color}">
                   <span class="lt-dot"></span>
-                  <div><small>${esc(l.period)} · ${s.icon} ${esc(s.name)}</small><b>${esc(l.title)}</b><p>${esc(l.summary)}</p></div>
+                  <div><small>${esc(l.period)} · ${mk(s)} ${esc(s.name)}</small><b>${esc(l.title)}</b><p>${esc(l.summary)}</p></div>
                 </li>`; }).join('') || '<li class="empty">لا دروس مسجلة بعد.</li>'}
             </ol>
           </div>
@@ -372,10 +374,10 @@
             <ul class="due-list">
               ${upcoming.map((a) => { const s = subj(a.subject); const d = daysBetween(now(), parseDate(a.date)); return `
                 <li class="${d <= 1 ? 'hot' : d <= 3 ? 'warm' : ''}" data-assess="${a.id}">
-                  <span class="due-ico" style="background:${hexA(s.color, .15)};color:${s.color}">${s.icon}</span>
+                  <span class="due-ico">${mk(s)}</span>
                   <div class="grow"><b class="truncate">${esc(a.title)}</b><small>${esc(s.name)} · المعيار ${esc(a.criteria)}</small></div>
                   <span class="due-when">${relDay(a.date, now())}</span>
-                </li>`; }).join('') || '<li class="empty"><div class="big">🎉</div>لا تسليمات خلال 10 أيام</li>'}
+                </li>`; }).join('') || '<li class="empty">لا تسليمات خلال 10 أيام</li>'}
             </ul>
           </div>
         </div>`;
@@ -392,11 +394,11 @@
         <div class="acc">
           ${lessons.map((l, i) => { const s = subj(l.subject); const isDone = done.includes(l.id); const a = D.assessments.find((x) => x.id === l.assessmentId); return `
             <details class="acc-item ${isDone ? 'done' : ''}" style="--c:${s.color}" ${i === 0 ? 'open' : ''}>
-              <summary><span class="acc-ico">${s.icon}</span><div class="grow"><small>${esc(l.period)} · ${esc(s.name)}</small><b>${esc(l.title)}</b></div><span class="acc-check">${icon('check')}</span>${icon('chevD', 'acc-chev')}</summary>
+              <summary><span class="acc-ico">${mk(s)}</span><div class="grow"><small>${esc(l.period)} · ${esc(s.name)}</small><b>${esc(l.title)}</b></div><span class="acc-check">${icon('check')}</span>${icon('chevD', 'acc-chev')}</summary>
               <div class="acc-body">
                 <p>${esc(l.summary)}</p>
-                ${l.homework ? `<div class="kv"><span>📝 الواجب</span><p>${esc(l.homework)}</p></div>` : ''}
-                ${l.catchup ? `<div class="kv tip"><span>💡 نصيحة للتعويض</span><p>${esc(l.catchup)}</p></div>` : ''}
+                ${l.homework ? `<div class="kv"><span>الواجب</span><p>${esc(l.homework)}</p></div>` : ''}
+                ${l.catchup ? `<div class="kv tip"><span>نصيحة للتعويض</span><p>${esc(l.catchup)}</p></div>` : ''}
                 <div class="row wrap acc-actions">
                   ${(l.fileIds || []).map((fid) => { const f = Store.file(fid); return f ? `<button class="btn btn-soft btn-sm" data-preview="${f.id}">${icon('file')} ${esc(f.title)}</button>` : ''; }).join('')}
                   ${a ? `<button class="btn btn-ghost btn-sm" data-assess="${a.id}">${icon('target')} ${esc(a.title)} · ${relDay(a.date, now())}</button>` : ''}
@@ -411,8 +413,8 @@
       body.innerHTML = `<div class="alerts">${(P.alerts || []).map((a) => { const [cls, lbl, ic] = lv[a.level] || lv.info; const s = a.subject ? subj(a.subject) : null; return `
         <div class="alert alert-${cls}">
           <span class="alert-ico">${icon(ic)}</span>
-          <div class="grow"><div class="row wrap"><span class="badge ${cls}">${lbl}</span><b>${esc(a.from)}</b>${s ? `<span class="muted">· ${s.icon} ${esc(s.name)}</span>` : ''}</div><p>${esc(a.text)}</p></div>
-        </div>`; }).join('') || '<div class="empty"><div class="big">🔕</div>لا تنبيهات حالياً</div>'}</div>`;
+          <div class="grow"><div class="row wrap"><span class="badge ${cls}">${lbl}</span><b>${esc(a.from)}</b>${s ? `<span class="muted">· ${mk(s)} ${esc(s.name)}</span>` : ''}</div><p>${esc(a.text)}</p></div>
+        </div>`; }).join('') || '<div class="empty">لا تنبيهات حالياً</div>'}</div>`;
     }
   }
 
@@ -423,7 +425,7 @@
     const kinds = { summative: 'تقييم ختامي', formative: 'تقييم تكويني', quiz: 'اختبار قصير', project: 'مشروع' };
     const related = D.files.filter((f) => f.subject === a.subject && a.criteria.includes(f.criterion));
     openModal({
-      title: `${s.icon} ${esc(a.title)}`, size: 'md',
+      title: `${mk(s)} ${esc(a.title)}`, size: 'md',
       body: `
         <div class="assess-meta">
           <div><small>الموعد</small><b>${fmtFull(parseDate(a.date))}</b><span class="badge accent">${relDay(a.date, now())}</span></div>
@@ -454,15 +456,15 @@
       const nd = nextSchoolDay(n, false); if (!nd) return '';
       const first = slot(state.section, nd.getDay(), 0);
       return `<div class="now-next"><small>${label} · ${DAY_NAMES[nd.getDay()]} ${fmtShort(nd)}</small>
-        ${first ? `<div class="nn-row"><span class="nn-ico" style="background:${hexA(first.s.color, .16)}">${first.s.icon}</span><div><b>${esc(first.s.name)}</b><small>${fmtTime(cps[0].start)} · ${esc(first.room)}</small></div></div>` : ''}</div>`;
+        ${first ? `<div class="nn-row"><span class="nn-ico">${mk(first.s)}</span><div><b>${esc(first.s.name)}</b><small>${fmtTime(cps[0].start)} · ${esc(first.room)}</small></div></div>` : ''}</div>`;
     };
     if (hol || day > 4 || mins >= lastEnd) {
-      const msg = hol ? `${hol.emoji} ${hol.title}` : day > 4 ? 'عطلة نهاية الأسبوع' : 'انتهى اليوم الدراسي';
-      html = `${head}<div class="now-idle"><div class="now-emoji">${hol ? hol.emoji : day > 4 ? '🌴' : '🌙'}</div><b>${esc(msg)}</b><p class="muted">لا توجد حصص الآن.</p></div>${nextDayCard('أول حصة')}`;
+      const msg = hol ? hol.title : day > 4 ? 'عطلة نهاية الأسبوع' : 'انتهى اليوم الدراسي';
+      html = `${head}<div class="now-idle"><div class="now-emoji">${icon(hol ? 'sun' : 'moon')}</div><b>${esc(msg)}</b><p class="muted">لا توجد حصص الآن.</p></div>${nextDayCard('أول حصة')}`;
     } else if (mins < firstStart) {
       const first = slot(state.section, day, 0);
-      html = `${head}<div class="now-idle"><div class="now-emoji">🌅</div><b>اليوم يبدأ بعد ${Math.ceil(firstStart - mins)} دقيقة</b><p class="muted">الطابور الصباحي ${fmtTime(D.periods[0].start)}</p></div>
-        ${first ? `<div class="now-next"><small>الحصة الأولى</small><div class="nn-row"><span class="nn-ico" style="background:${hexA(first.s.color, .16)}">${first.s.icon}</span><div><b>${esc(first.s.name)}</b><small>${esc(first.teacher)} · ${esc(first.room)}</small></div></div></div>` : ''}`;
+      html = `${head}<div class="now-idle"><div class="now-emoji">${icon('sun')}</div><b>اليوم يبدأ بعد ${Math.ceil(firstStart - mins)} دقيقة</b><p class="muted">الطابور الصباحي ${fmtTime(D.periods[0].start)}</p></div>
+        ${first ? `<div class="now-next"><small>الحصة الأولى</small><div class="nn-row"><span class="nn-ico">${mk(first.s)}</span><div><b>${esc(first.s.name)}</b><small>${esc(first.teacher)} · ${esc(first.room)}</small></div></div></div>` : ''}`;
     } else {
       const cur = D.periods.find((p) => mins >= toMin(p.start) && mins < toMin(p.end));
       const curIdx = cur ? cps.indexOf(cur) : -1;
@@ -472,10 +474,10 @@
       const ns = nextIdx >= 0 ? slot(state.section, day, nextIdx) : null;
       const prog = cur ? ((mins - toMin(cur.start)) / (toMin(cur.end) - toMin(cur.start))) * 100 : 0;
       const left = cur ? Math.ceil(toMin(cur.end) - mins) : 0;
-      const color = cs ? cs.s.color : '#22d3ee';
+      const color = cs ? cs.s.color : 'var(--accent)';
       html = `${head}
         <div class="now-main" style="--c:${color}">
-          <div class="now-ico">${cs ? cs.s.icon : cur && cur.kind === 'break' ? '☕' : '📣'}</div>
+          <div class="now-ico">${cs ? mk(cs.s) : icon(cur && cur.kind === 'break' ? 'coffee' : 'bell')}</div>
           <div class="grow">
             <small>${cur ? esc(cur.label) : ''} · ${cur ? fmtTime(cur.start) + ' – ' + fmtTime(cur.end) : ''}</small>
             <b>${cs ? esc(cs.s.name) : cur ? esc(cur.label) : '—'}</b>
@@ -484,7 +486,7 @@
         </div>
         <div class="now-bar"><span style="width:${prog}%;background:${color}"></span></div>
         <p class="now-left">متبقٍ <b>${left}</b> دقيقة</p>
-        ${ns ? `<div class="now-next"><small>التالية · ${fmtTime(nextP.start)}</small><div class="nn-row"><span class="nn-ico" style="background:${hexA(ns.s.color, .16)}">${ns.s.icon}</span><div><b>${esc(ns.s.name)}</b><small>${esc(ns.teacher)} · ${esc(ns.room)}</small></div></div></div>` : '<div class="now-next"><small>التالية</small><b>نهاية اليوم الدراسي 🎒</b></div>'}`;
+        ${ns ? `<div class="now-next"><small>التالية · ${fmtTime(nextP.start)}</small><div class="nn-row"><span class="nn-ico">${mk(ns.s)}</span><div><b>${esc(ns.s.name)}</b><small>${esc(ns.teacher)} · ${esc(ns.room)}</small></div></div></div>` : '<div class="now-next"><small>التالية</small><b>نهاية اليوم الدراسي </b></div>'}`;
     }
     el.innerHTML = html + `<a href="#timetable" class="card-link">الجدول الكامل ${icon('chevL')}</a>`;
   }
@@ -496,7 +498,7 @@
     const level = (curSection() || {}).level || 'transfer';
     const n = now();
     const base = D.countdown.map((c) => ({ ...c }));
-    D.assessments.filter((a) => a.countdown && forSection(a)).forEach((a) => base.push({ id: 'a-' + a.id, title: a.title, start: a.date, end: a.date, type: 'custom', audience: 'all', emoji: subj(a.subject).icon }));
+    D.assessments.filter((a) => a.countdown && forSection(a)).forEach((a) => base.push({ id: 'a-' + a.id, title: a.title, start: a.date, end: a.date, type: 'custom', audience: 'all' }));
     return base
       .filter((c) => scope === 'all' || c.audience === 'all' || c.audience === level)
       .map((c) => {
@@ -511,19 +513,19 @@
     const active = items.filter((c) => c.status !== 'past');
     $$('#cdScope button').forEach((b) => b.classList.toggle('active', b.dataset.scope === state.cdScope));
     let sel = active.find((c) => c.id === state.cdSelected) || active.find((c) => c.status === 'ongoing') || active[0];
-    if (!sel) { $('#cdMain').innerHTML = '<div class="empty">لا محطات قادمة 🎉</div>'; $('#cdChips').innerHTML = ''; return; }
+    if (!sel) { $('#cdMain').innerHTML = '<div class="empty">لا محطات قادمة</div>'; $('#cdChips').innerHTML = ''; return; }
     state.cdSelected = sel.id;
     const typeLbl = { holiday: ['إجازة', 'ok'], exam: ['امتحانات', 'danger'], milestone: ['محطة', 'info'], custom: ['تقييم', 'accent'] };
     const [tl, tc] = typeLbl[sel.type] || typeLbl.milestone;
     $('#cdMain').innerHTML = `
       <div class="cd-hero cd-${sel.type}">
-        <div class="cd-title"><span class="cd-emoji">${sel.emoji || '⏳'}</span><div><span class="badge ${tc}">${tl}</span>${sel.status === 'ongoing' ? '<span class="badge warn"><span class="live-dot"></span> جارٍ الآن — ينتهي بعد</span>' : ''}<h3>${esc(sel.title)}</h3><small class="muted">${fmtRange(sel.start, sel.end)}</small></div></div>
+        <div class="cd-title"><div><span class="badge ${tc}">${tl}</span>${sel.status === 'ongoing' ? '<span class="badge warn"><span class="live-dot"></span> جارٍ الآن — ينتهي بعد</span>' : ''}<h3>${esc(sel.title)}</h3><small class="muted">${fmtRange(sel.start, sel.end)}</small></div></div>
         <div class="digits" id="cdDigits">
           ${['days', 'hours', 'mins', 'secs'].map((k, i) => `<div class="digit"><b data-k="${k}">--</b><small>${['يوم', 'ساعة', 'دقيقة', 'ثانية'][i]}</small></div>`).join('<span class="colon">:</span>')}
         </div>
       </div>`;
     $('#cdChips').innerHTML = active.slice(0, 12).map((c) => `
-      <button class="chip cd-chip ${c.id === sel.id ? 'active' : ''}" data-cd="${c.id}">${c.emoji || '⏳'} ${esc(c.title.length > 28 ? c.title.slice(0, 27) + '…' : c.title)} <span class="muted">${c.status === 'ongoing' ? 'الآن' : relDay(c.startD, now())}</span></button>`).join('');
+      <button class="chip cd-chip ${c.id === sel.id ? 'active' : ''}" data-cd="${c.id}">${esc(c.title.length > 28 ? c.title.slice(0, 27) + '…' : c.title)} <span class="muted">${c.status === 'ongoing' ? 'الآن' : relDay(c.startD, now())}</span></button>`).join('');
     // تقدّم العام الدراسي
     const ys = parseDate(D.settings.yearStart || '2026-09-06'), ye = parseDate(D.settings.yearEnd || '2027-05-27', true);
     const pct = clamp(((now() - ys) / (ye - ys)) * 100, 0, 100);
@@ -549,7 +551,7 @@
       title: `${icon('calendar')} كل محطات العام الدراسي ${CFG.ACADEMIC_YEAR}`, size: 'md',
       body: `<ol class="timeline">${items.map((c) => `
         <li class="tl-${c.status} ${c.audience === 'all' || c.audience === level ? '' : 'other'}">
-          <span class="tl-dot">${c.emoji || '•'}</span>
+          <span class="tl-dot"></span>
           <div><b>${esc(c.title)}</b><small>${fmtRange(c.start, c.end)} · ${c.status === 'past' ? 'انتهت' : c.status === 'ongoing' ? 'جارية الآن' : relDay(c.startD, now())}</small>
           ${c.audience !== 'all' ? `<span class="badge">${{ secondary: 'المرحلة الثانوية', prep3: 'الثالث الإعدادي', transfer: 'صفوف النقل' }[c.audience] || ''}</span>` : ''}</div>
         </li>`).join('')}</ol>`
@@ -576,10 +578,10 @@
     });
     const total = days.reduce((s, x) => s + x.load, 0);
     const levels = [
-      { max: 2, name: 'هادئ', cls: 'ok', emoji: '😌', tip: 'أسبوع مريح — فرصة ممتازة للتقدم في المشاريع طويلة المدى.' },
-      { max: 6, name: 'معتدل', cls: 'info', emoji: '🙂', tip: 'وزّع مراجعتك على أيام الأسبوع، 30 دقيقة يومياً تكفي.' },
-      { max: 10, name: 'مرتفع', cls: 'warn', emoji: '😤', tip: 'ابدأ التحضير مبكراً للأيام الثقيلة، ولا تترك شيئاً لليلة الأخيرة.' },
-      { max: 99, name: 'ذروة', cls: 'danger', emoji: '🔥', tip: 'أسبوع ذروة! استخدم وضع الإنقاذ وجلسات بومودورو، وخذ قسطاً كافياً من النوم.' }
+      { max: 2, name: 'هادئ', cls: 'ok', emoji: '', tip: 'أسبوع مريح — فرصة ممتازة للتقدم في المشاريع طويلة المدى.' },
+      { max: 6, name: 'معتدل', cls: 'info', emoji: '', tip: 'وزّع مراجعتك على أيام الأسبوع، 30 دقيقة يومياً تكفي.' },
+      { max: 10, name: 'مرتفع', cls: 'warn', emoji: '', tip: 'ابدأ التحضير مبكراً للأيام الثقيلة، ولا تترك شيئاً لليلة الأخيرة.' },
+      { max: 99, name: 'ذروة', cls: 'danger', emoji: '', tip: 'أسبوع ذروة! استخدم وضع الإنقاذ وجلسات بومودورو، وخذ قسطاً كافياً من النوم.' }
     ];
     const lv = levels.find((l) => total <= l.max);
     const heaviest = days.slice().sort((a, b) => b.load - a.load)[0];
@@ -598,7 +600,7 @@
           ${rings}${axes}<polygon points="${poly}" class="rd-area"/>${dots}${labels}
         </svg>
         <div class="radar-info">
-          <span class="radar-level badge ${lv.cls}">${lv.emoji} مستوى الضغط: ${lv.name}</span>
+          <span class="radar-level badge ${lv.cls}">مستوى الضغط: ${lv.name}</span>
           <p class="radar-score"><b class="en">${total}</b> <small>نقطة ضغط · ${days.reduce((s, x) => s + x.items.length, 0)} تقييمات</small></p>
           <p class="muted radar-tip">${heaviest && heaviest.load ? `أثقل يوم: <b>${DAY_NAMES[heaviest.d.getDay()]}</b> (${heaviest.items.length} تقييمات). ` : ''}${lv.tip}</p>
         </div>
@@ -607,7 +609,7 @@
         ${days.map((x) => `<button class="heat-day ${x.hol ? 'hol' : ''}" data-heat="${toISODate(x.d)}" style="--h:${Math.min(1, x.load / max)}">
           <small>${DAY_NAMES[x.d.getDay()]}</small><b class="en">${x.d.getDate()}</b>
           <span class="heat-bar"><i></i></span>
-          <span class="heat-items">${x.hol ? '🏖️' : x.items.map((a) => subj(a.subject).icon).join('') || '—'}</span>
+          <span class="heat-items">${x.hol ? 'إجازة' : x.items.map((a) => mk(subj(a.subject))).join('') || '—'}</span>
         </button>`).join('')}
       </div>`;
   }
@@ -616,7 +618,7 @@
     const items = D.assessments.filter(forSection).filter((a) => a.date === iso);
     openModal({
       title: `${icon('calendar')} ${fmtFull(d)}`, size: 'sm',
-      body: items.length ? `<ul class="due-list">${items.map((a) => { const s = subj(a.subject); return `<li data-assess="${a.id}"><span class="due-ico" style="background:${hexA(s.color, .15)}">${s.icon}</span><div class="grow"><b>${esc(a.title)}</b><small>${esc(s.name)} · المعيار ${esc(a.criteria)} · وزن ${a.weight}</small></div></li>`; }).join('')}</ul>` : '<div class="empty"><div class="big">🌿</div>لا تقييمات في هذا اليوم</div>'
+      body: items.length ? `<ul class="due-list">${items.map((a) => { const s = subj(a.subject); return `<li data-assess="${a.id}"><span class="due-ico">${mk(s)}</span><div class="grow"><b>${esc(a.title)}</b><small>${esc(s.name)} · المعيار ${esc(a.criteria)} · وزن ${a.weight}</small></div></li>`; }).join('')}</ul>` : '<div class="empty">لا تقييمات في هذا اليوم</div>'
     });
   }
 
@@ -646,11 +648,11 @@
     if (!w) { el.innerHTML = ''; return; }
     const s = subj(w.subject);
     el.innerHTML = `
-      <div class="card-head"><div class="card-title"><span class="title-ico">🦉</span> خطأ اليوم من بنك الأبطال</div><a href="#tools/wisdom" class="card-link inline">الكل ${icon('chevL')}</a></div>
+      <div class="card-head"><div class="card-title"><span class="title-ico">${icon('bulb')}</span> خطأ اليوم من بنك الأبطال</div><a href="#tools/wisdom" class="card-link inline">الكل ${icon('chevL')}</a></div>
       <div class="ws-flow">
-        <div class="ws-bad"><small>❌ الخطأ · ${s.icon} ${esc(s.name)} · <span class="crit crit-${w.criterion}">${w.criterion}</span></small><p>${esc(w.mistake)}</p></div>
+        <div class="ws-bad"><small>الخطأ · ${mk(s)} ${esc(s.name)} · <span class="crit crit-${w.criterion}">${w.criterion}</span></small><p>${esc(w.mistake)}</p></div>
         <div class="ws-arrow"><span class="en">${w.from}</span>${icon('chevL')}<span class="en">${w.to}</span></div>
-        <div class="ws-good"><small>✅ التصحيح</small><p>${esc(w.fix)}</p></div>
+        <div class="ws-good"><small>التصحيح</small><p>${esc(w.fix)}</p></div>
       </div>`;
   }
 
@@ -665,7 +667,7 @@
     $('#ttSub').textContent = `${sec.myp} · ${sec.name} · ${sec.homeroom || ''}`;
     $('#ttSections').innerHTML = D.sections.map((s) => `<button class="chip ${s.id === state.section ? 'active' : ''}" data-section="${s.id}">${esc(s.myp)} · ${esc(s.id)}</button>`).join('');
     $('#ttSubjects').innerHTML = `<button class="chip ${state.ttHidden.size ? '' : 'active'}" data-ttall>الكل</button>` + D.subjects.map((s) => `
-      <button class="chip ${state.ttHidden.has(s.id) ? 'off' : ''}" data-ttsub="${s.id}"><span class="dot" style="background:${s.color}"></span>${s.icon} ${esc(s.name)}</button>`).join('');
+      <button class="chip ${state.ttHidden.has(s.id) ? 'off' : ''}" data-ttsub="${s.id}">${mk(s)} ${esc(s.name)}</button>`).join('');
 
     const cur = isSchoolToday ? D.periods.find((p) => mins >= toMin(p.start) && mins < toMin(p.end)) : null;
     const nextP = isSchoolToday ? D.periods.find((p) => p.kind === 'class' && toMin(p.start) >= (cur ? toMin(cur.end) : mins)) : null;
@@ -674,7 +676,7 @@
     let g = `<div class="tt-h tt-corner">الحصة</div>` + [0, 1, 2, 3, 4].map((d) => `<div class="tt-h ${isSchoolToday && d === today ? 'today' : ''}">${DAY_NAMES[d]}${isSchoolToday && d === today ? '<span class="today-tag">اليوم</span>' : ''}</div>`).join('');
     D.periods.forEach((p) => {
       if (p.kind !== 'class') {
-        g += `<div class="tt-break ${cur === p ? 'now' : ''}"><span>${p.kind === 'break' ? '☕' : '📣'} ${esc(p.label)}</span><small class="en">${p.start} – ${p.end}</small></div>`;
+        g += `<div class="tt-break ${cur === p ? 'now' : ''}"><span>${icon(p.kind === 'break' ? 'coffee' : 'bell')} ${esc(p.label)}</span><small class="en">${p.start} – ${p.end}</small></div>`;
         return;
       }
       const idx = cps.indexOf(p);
@@ -685,7 +687,7 @@
         const isNext = isSchoolToday && d === today && nextP === p && !isNow;
         const hidden = sl && state.ttHidden.has(sl.subject);
         g += sl ? `<button class="tt-cell ${isSchoolToday && d === today ? 'today' : ''} ${isNow ? 'now' : ''} ${isNext ? 'next' : ''} ${hidden ? 'dim' : ''}" style="--c:${sl.s.color}" data-cell="${d}-${idx}">
-            <span class="tt-ico">${sl.s.icon}</span><b>${esc(sl.s.name)}</b><small>${esc(sl.room)}</small>
+            <span class="tt-ico">${mk(sl.s)}</span><b>${esc(sl.s.name)}</b><small>${esc(sl.room)}</small>
             ${isNow ? '<span class="tt-flag">الآن</span>' : isNext ? '<span class="tt-flag nx">التالية</span>' : ''}
           </button>` : `<div class="tt-cell empty-cell">—</div>`;
       });
@@ -696,14 +698,14 @@
     if (state.ttDay === null) state.ttDay = isSchoolToday ? today : (nextSchoolDay(n) || n).getDay() % 5;
     $('#ttDayTabs').innerHTML = [0, 1, 2, 3, 4].map((d) => `<button data-ttday="${d}" class="${d === state.ttDay ? 'active' : ''}">${DAY_NAMES[d].replace('ال', '')}${isSchoolToday && d === today ? ' •' : ''}</button>`).join('');
     $('#ttDayList').innerHTML = D.periods.map((p) => {
-      if (p.kind !== 'class') return `<div class="tdl-break">${p.kind === 'break' ? '☕' : '📣'} ${esc(p.label)} <small class="en">${p.start}</small></div>`;
+      if (p.kind !== 'class') return `<div class="tdl-break">${icon(p.kind === 'break' ? 'coffee' : 'bell')} ${esc(p.label)} <small class="en">${p.start}</small></div>`;
       const idx = cps.indexOf(p); const sl = slot(state.section, state.ttDay, idx);
       const isNow = isSchoolToday && state.ttDay === today && cur === p;
       const isNext = isSchoolToday && state.ttDay === today && nextP === p && !isNow;
       if (!sl) return '';
       return `<button class="tdl-row ${isNow ? 'now' : ''} ${isNext ? 'next' : ''} ${state.ttHidden.has(sl.subject) ? 'dim' : ''}" style="--c:${sl.s.color}" data-cell="${state.ttDay}-${idx}">
         <span class="tdl-time en">${p.start}<small>${p.end}</small></span>
-        <span class="tdl-ico">${sl.s.icon}</span>
+        <span class="tdl-ico">${mk(sl.s)}</span>
         <span class="grow"><b>${esc(sl.s.name)}</b><small>${esc(sl.teacher)} · ${esc(sl.room)}</small></span>
         ${isNow ? '<span class="tt-flag">الآن</span>' : isNext ? '<span class="tt-flag nx">التالية</span>' : ''}
       </button>`;
@@ -716,14 +718,14 @@
     const files = D.files.filter((f) => f.subject === sl.subject);
     const next = D.assessments.filter(forSection).filter((a) => a.subject === sl.subject && daysBetween(now(), parseDate(a.date)) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0];
     openModal({
-      title: `${sl.s.icon} ${esc(sl.s.name)} <small class="muted en">${esc(sl.s.en || '')}</small>`, size: 'sm',
+      title: `${mk(sl.s)} ${esc(sl.s.name)} <small class="muted en">${esc(sl.s.en || '')}</small>`, size: 'sm',
       body: `
         <div class="assess-meta">
           <div><small>الموعد</small><b>${DAY_NAMES[d]} · ${esc(p.label)}</b><span class="muted en">${p.start} – ${p.end}</span></div>
           <div><small>المعلم</small><b>${esc(sl.teacher)}</b></div>
           <div><small>المكان</small><b>${esc(sl.room)}</b></div>
         </div>
-        ${next ? `<div class="kv tip" data-assess="${next.id}" style="cursor:pointer"><span>⏰ أقرب تقييم</span><p>${esc(next.title)} — ${relDay(next.date, now())}</p></div>` : ''}
+        ${next ? `<div class="kv tip" data-assess="${next.id}" style="cursor:pointer"><span>أقرب تقييم</span><p>${esc(next.title)} — ${relDay(next.date, now())}</p></div>` : ''}
         <p class="muted" style="margin-top:12px">${files.length} ملفات في الخزنة لهذه المادة.</p>`,
       footer: `<a class="btn btn-primary" href="#vault/${sl.subject}" data-close>${icon('folder')} فتح ملفات المادة</a>`
     });
@@ -732,7 +734,7 @@
   /* ======================================================================
      7) خزنة الملفات + المعاينة السريعة
      ====================================================================== */
-  const TYPE_META = { 'ملخص': ['📄', '#7c5cff'], 'ورقة عمل': ['✏️', '#0ea5e9'], 'نموذج حل': ['🏅', '#10b981'], 'مراجعة': ['🔁', '#f59e0b'] };
+  const TYPE_META = { 'ملخص': ['file', 'var(--muted)'], 'ورقة عمل': ['edit', 'var(--muted)'], 'نموذج حل': ['check', 'var(--muted)'], 'مراجعة': ['refresh', 'var(--muted)'] };
   function vaultFiltered() {
     const v = state.vault; const q = v.q.trim().toLowerCase();
     return D.files.filter((f) => {
@@ -741,7 +743,7 @@
       if (v.type !== 'all' && f.type !== v.type) return false;
       if (v.tags.size && ![...v.tags].every((t) => (f.tags || []).includes(t))) return false;
       if (q) {
-        const hay = [f.title, f.unit, f.type, subj(f.subject).name, subj(f.subject).en, (f.tags || []).join(' '), f.content, 'criterion ' + f.criterion, 'معيار ' + f.criterion].join(' ').toLowerCase();
+        const hay = [f.title, f.unit, f.type, subj(f.subject).name, subj(f.subject).en, (f.tags || []).join(' '), f.content, 'criterion ' + f.criterion, 'معيار' + f.criterion].join(' ').toLowerCase();
         return q.split(/\s+/).every((w) => hay.includes(w));
       }
       return true;
@@ -753,7 +755,7 @@
     return words.length ? safe.replace(new RegExp(`(${words.join('|')})`, 'gi'), '<mark>$1</mark>') : safe;
   }
   function fileCard(f) {
-    const s = subj(f.subject); const [emo, col] = TYPE_META[f.type] || ['📄', '#64748b'];
+    const s = subj(f.subject); const [emo, col] = TYPE_META[f.type] || ['file', 'var(--muted)'];
     const q = state.vault.q;
     let snippet = '';
     if (q && f.content) {
@@ -763,10 +765,10 @@
     return `
       <article class="file-card" style="--c:${s.color};--t:${col}">
         <button class="fc-main" data-preview="${f.id}">
-          <span class="fc-type"><span>${emo}</span><small>${esc(f.type)}</small></span>
+          <span class="fc-type"><span>${icon(emo)}</span><small>${esc(f.type)}</small></span>
           <span class="grow">
             <b class="fc-title">${highlight(f.title, q)}</b>
-            <small class="fc-meta">${s.icon} ${esc(s.name)} · ${esc(f.unit)}</small>
+            <small class="fc-meta">${mk(s)} ${esc(s.name)} · ${esc(f.unit)}</small>
             ${snippet}
           </span>
         </button>
@@ -794,16 +796,16 @@
     if (v.mode === 'list' || filtering) {
       const res = vaultFiltered();
       crumbs.innerHTML = `<span class="crumb-info">${icon('filter')} ${res.length} نتيجة${filtering ? ' <button class="btn btn-ghost btn-sm" data-vclear>مسح الفلاتر</button>' : ''}</span>`;
-      body.innerHTML = res.length ? `<div class="file-grid">${res.map(fileCard).join('')}</div>` : `<div class="card empty"><div class="big">🔍</div>لا نتائج مطابقة. جرّب كلمات أخرى أو امسح الفلاتر.</div>`;
+      body.innerHTML = res.length ? `<div class="file-grid">${res.map(fileCard).join('')}</div>` : `<div class="card empty">لا نتائج مطابقة. جرّب كلمات أخرى أو امسح الفلاتر.</div>`;
       return;
     }
 
     // وضع المجلدات الهرمي: المادة ← الوحدة ← المعيار ← النوع
     const [ps, pu, pc, pt] = v.path;
     const labels = [];
-    if (ps) labels.push(subj(ps).icon + ' ' + subj(ps).name);
+    if (ps) labels.push(subj(ps).name);
     if (pu) labels.push(pu);
-    if (pc) labels.push('المعيار ' + pc);
+    if (pc) labels.push('المعيار' + pc);
     if (pt) labels.push(pt);
     crumbs.innerHTML = `<button class="crumb" data-depth="0">${icon('home')} الخزنة</button>` + labels.map((l, i) => `${icon('chevL', 'crumb-sep')}<button class="crumb ${i === labels.length - 1 ? 'cur' : ''}" data-depth="${i + 1}">${esc(l)}</button>`).join('');
 
@@ -812,18 +814,18 @@
     if (!ps) {
       html = `<div class="folder-grid">${D.subjects.map((s) => { const c = D.files.filter((f) => f.subject === s.id).length; return `
         <button class="folder subj-folder" data-into="${s.id}" style="--c:${s.color}">
-          <span class="folder-ico">${s.icon}</span><b>${esc(s.name)}</b><small class="en">${esc(s.en || '')}</small>
+          <span class="folder-ico">${mk(s)}</span><b>${esc(s.name)}</b><small class="en">${esc(s.en || '')}</small>
           <span class="folder-count">${c} ملف</span>
         </button>`; }).join('')}</div>`;
     } else if (!pu) {
       const units = [...new Set(inPath.map((f) => f.unit))];
-      html = units.length ? `<div class="folder-grid">${units.map((u) => `<button class="folder" data-into="${esc(u)}" style="--c:${subj(ps).color}"><span class="folder-ico">${icon('folder')}</span><b>${esc(u)}</b><span class="folder-count">${inPath.filter((f) => f.unit === u).length} ملف</span></button>`).join('')}</div>` : '<div class="card empty"><div class="big">📭</div>لا ملفات لهذه المادة بعد.</div>';
+      html = units.length ? `<div class="folder-grid">${units.map((u) => `<button class="folder" data-into="${esc(u)}" style="--c:${subj(ps).color}"><span class="folder-ico">${icon('folder')}</span><b>${esc(u)}</b><span class="folder-count">${inPath.filter((f) => f.unit === u).length} ملف</span></button>`).join('')}</div>` : '<div class="card empty">لا ملفات لهذه المادة بعد.</div>';
     } else if (!pc) {
       const s = subj(ps);
-      html = `<div class="folder-grid">${IB.criteria.map((c) => { const n = inPath.filter((f) => f.criterion === c).length; return `<button class="folder crit-folder ${n ? '' : 'empty-f'}" data-into="${c}" ${n ? '' : 'disabled'}><span class="crit crit-${c} big">${c}</span><b>${esc((s.criteria || {})[c] || 'المعيار ' + c)}</b><span class="folder-count">${n} ملف</span></button>`; }).join('')}</div>`;
+      html = `<div class="folder-grid">${IB.criteria.map((c) => { const n = inPath.filter((f) => f.criterion === c).length; return `<button class="folder crit-folder ${n ? '' : 'empty-f'}" data-into="${c}" ${n ? '' : 'disabled'}><span class="crit crit-${c} big">${c}</span><b>${esc((s.criteria || {})[c] || 'المعيار' + c)}</b><span class="folder-count">${n} ملف</span></button>`; }).join('')}</div>`;
     } else if (!pt) {
       const types = Object.keys(TYPE_META);
-      html = `<div class="folder-grid">${types.map((t) => { const n = inPath.filter((f) => f.type === t).length; const [e, col] = TYPE_META[t]; return `<button class="folder ${n ? '' : 'empty-f'}" data-into="${t}" ${n ? '' : 'disabled'} style="--c:${col}"><span class="folder-ico">${e}</span><b>${t}</b><span class="folder-count">${n} ملف</span></button>`; }).join('')}</div>
+      html = `<div class="folder-grid">${types.map((t) => { const n = inPath.filter((f) => f.type === t).length; const [e, col] = TYPE_META[t]; return `<button class="folder ${n ? '' : 'empty-f'}" data-into="${t}" ${n ? '' : 'disabled'} style="--c:${col}"><span class="folder-ico">${icon(e)}</span><b>${t}</b><span class="folder-count">${n} ملف</span></button>`; }).join('')}</div>
         <h4 class="mini-title" style="margin:22px 4px 12px">كل ملفات المعيار ${pc}</h4><div class="file-grid">${inPath.map(fileCard).join('')}</div>`;
     } else {
       html = inPath.length ? `<div class="file-grid">${inPath.map(fileCard).join('')}</div>` : '<div class="card empty">لا ملفات.</div>';
@@ -838,10 +840,10 @@
     const isEmbeddable = f.url && /^https?:\/\//.test(f.url);
     const embedUrl = isEmbeddable ? f.url.replace(/\/view(\?.*)?$/, '/preview') : '';
     const m = openModal({
-      title: `<span class="fc-type mini" style="--t:${(TYPE_META[f.type] || [])[1]}">${(TYPE_META[f.type] || ['📄'])[0]}</span> ${esc(f.title)}`, size: 'lg', cls: 'preview-modal',
+      title: `<span class="fc-type mini" style="--t:${(TYPE_META[f.type] || [])[1]}">${icon((TYPE_META[f.type] || ['file'])[0])}</span> ${esc(f.title)}`, size: 'lg', cls: 'preview-modal',
       body: `
         <div class="pv-meta">
-          <span class="badge" style="background:${hexA(s.color, .14)};color:${s.color};border-color:${hexA(s.color, .3)}">${s.icon} ${esc(s.name)}</span>
+          <span class="badge">${mk(s)} ${esc(s.name)}</span>
           <span class="badge">${esc(f.unit)}</span>
           <span class="badge"><span class="crit crit-${f.criterion}" style="width:18px;height:18px;font-size:.7rem">${f.criterion}</span> ${esc((s.criteria || {})[f.criterion] || '')}</span>
           <span class="badge">${esc(f.type)}</span>
@@ -894,7 +896,7 @@
         <div class="ev-date"><b class="en">${d.getDate()}</b><small>${fmtDate(d, { month: 'short' })}</small></div>
         <div class="grow">
           <div class="row wrap"><span class="badge ${sc}">${st}</span><span class="badge">${esc(e.category)}</span><small class="muted">${relDay(d, now())}</small></div>
-          <h4>${e.emoji || ''} ${esc(e.title)}</h4>
+          <h4>${esc(e.title)}</h4>
           <p class="muted">${esc(e.description)}</p>
           <div class="row wrap ev-meta">
             ${e.location ? `<span>${icon('pin')} ${esc(e.location)}</span>` : ''}
@@ -916,11 +918,11 @@
     const n = now();
     const upcoming = list.filter((e) => parseDate(e.endDate || e.date, true) >= n);
     const past = list.filter((e) => parseDate(e.endDate || e.date, true) < n).reverse();
-    $('#evList').innerHTML = upcoming.map(evCard).join('') || '<div class="empty"><div class="big">📅</div>لا فعاليات قادمة في هذا التصنيف.</div>';
+    $('#evList').innerHTML = upcoming.map(evCard).join('') || '<div class="empty">لا فعاليات قادمة في هذا التصنيف.</div>';
     $('#evPast').innerHTML = past.map(evCard).join('') || '<p class="muted" style="padding:8px">لا توجد.</p>';
     $('#achGrid').innerHTML = D.achievements.map((a, i) => `
       <button class="ach ${i % 5 === 0 ? 'wide' : ''}" data-ach="${i}" style="--c:${a.color || '#7c5cff'}">
-        ${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ach-emoji">${a.emoji || '🏆'}</span>`}
+        ${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ach-emoji">${icon('trophy')}</span>`}
         <span class="ach-over"><span class="badge">${esc(a.category)}</span><b>${esc(a.title)}</b><small>${esc(a.students)}</small></span>
       </button>`).join('') || '<div class="card empty">لا إنجازات بعد.</div>';
   }
@@ -940,7 +942,7 @@
     const render = (m, k) => {
       const a = list[k];
       m.body.innerHTML = `
-        <div class="ach-full" style="--c:${a.color || '#7c5cff'}">${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}">` : `<span>${a.emoji || '🏆'}</span>`}</div>
+        <div class="ach-full" style="--c:${a.color || '#7c5cff'}">${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}">` : `<span>${icon('trophy')}</span>`}</div>
         <div class="row wrap" style="margin:16px 0 8px"><span class="badge accent">${esc(a.category)}</span><small class="muted">${a.date ? fmtFull(parseDate(a.date)) : ''}</small></div>
         <h3>${esc(a.title)}</h3><p style="margin:6px 0 10px"><b>${esc(a.students)}</b></p><p class="muted">${esc(a.description)}</p>
         <div class="row" style="margin-top:18px"><button class="btn btn-ghost btn-sm" data-ak="${(k - 1 + list.length) % list.length}">${icon('chevR')} السابق</button><span class="spacer"></span><small class="muted en">${k + 1} / ${list.length}</small><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-ak="${(k + 1) % list.length}">التالي ${icon('chevL')}</button></div>`;
@@ -969,13 +971,13 @@
     body.innerHTML = `
       <div class="calc-layout">
         <div class="card">
-          <div class="card-head"><div class="card-title"><span class="title-ico">🧮</span> حاسبة معايير IB</div>
+          <div class="card-head"><div class="card-title"><span class="title-ico">${icon('calc')}</span> حاسبة معايير IB</div>
             <select class="select" id="calcSubject" style="max-width:240px">${subjectOptions(c.subject, false)}</select></div>
           <p class="muted" style="margin-bottom:16px">حرّك المؤشر أو اضغط على الرقم لإدخال مستواك في كل معيار (0–8).</p>
           <div class="calc-rows">
             ${IB.criteria.map((k) => `
               <div class="calc-row">
-                <div class="calc-label"><span class="crit crit-${k}">${k}</span><div><b>${esc((s.criteria || {})[k] || 'المعيار ' + k)}</b><small class="muted" data-band="${k}">${IB.bandFor(c.scores[k])}</small></div></div>
+                <div class="calc-label"><span class="crit crit-${k}">${k}</span><div><b>${esc((s.criteria || {})[k] || 'المعيار' + k)}</b><small class="muted" data-band="${k}">${IB.bandFor(c.scores[k])}</small></div></div>
                 <div class="calc-input">
                   <input type="range" min="0" max="8" step="1" value="${c.scores[k]}" data-crit="${k}" aria-label="المعيار ${k}">
                   <div class="calc-pills">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((v) => `<button class="${v === c.scores[k] ? 'on' : ''}" data-set="${k}:${v}">${v}</button>`).join('')}</div>
@@ -1007,8 +1009,8 @@
       </div>
       <h3 class="grade-label">${g.label}</h3>
       <p class="muted grade-desc">${g.desc}</p>
-      ${next && total > 0 ? `<div class="kv tip"><span>🎯 الخطوة التالية</span><p>تحتاج <b>${need}</b> ${need === 1 ? 'نقطة' : 'نقاط'} إضافية فقط للوصول إلى الدرجة <b>${next.grade}</b>. ركّز على أضعف معيار لديك: <b>${weakest()}</b>.</p></div>` : ''}
-      ${g.grade === 7 ? '<div class="kv tip"><span>🌟 رائع</span><p>أنت في أعلى مستوى! حافظ على الاستمرارية والتأمل في عملك.</p></div>' : ''}`;
+      ${next && total > 0 ? `<div class="kv tip"><span>الخطوة التالية</span><p>تحتاج <b>${need}</b> ${need === 1 ? 'نقطة' : 'نقاط'} إضافية فقط للوصول إلى الدرجة <b>${next.grade}</b>. ركّز على أضعف معيار لديك: <b>${weakest()}</b>.</p></div>` : ''}
+      ${g.grade === 7 ? '<div class="kv tip"><span>رائع</span><p>أنت في أعلى مستوى! حافظ على الاستمرارية والتأمل في عملك.</p></div>' : ''}`;
     $$('.bound').forEach((b) => b.classList.toggle('on', +b.dataset.g === g.grade));
     IB.criteria.forEach((k) => { const el = $(`[data-band="${k}"]`); if (el) el.textContent = IB.bandFor(c.scores[k]); });
     if (total > 0 && !calcAwarded) { calcAwarded = true; Passport.award('calc', 4); }
@@ -1062,14 +1064,14 @@
   function renderInquiry(body) {
     body.innerHTML = `
       <div class="card inq-card">
-        <div class="card-head"><div class="card-title"><span class="title-ico">🔎</span> مولّد أسئلة الاستقصاء</div><span class="badge accent">Inquiry Question Generator</span></div>
+        <div class="card-head"><div class="card-title"><span class="title-ico">${icon('search')}</span> مولّد أسئلة الاستقصاء</div><span class="badge accent">Inquiry Question Generator</span></div>
         <div class="inq-form">
           <div class="field grow"><label for="inqTopic">عنوان الدرس أو فكرة المشروع</label>
             <input class="input input-lg" id="inqTopic" placeholder="مثال: الطاقة الشمسية، حضارة دلمون، التنمر الإلكتروني…" value="${esc(state.inqTopic || '')}"></div>
           <div class="field"><label for="inqGC">السياق العالمي</label>
-            <select class="select" id="inqGC"><option value="auto">🪄 اكتشاف تلقائي</option>${IB.globalContexts.map((g) => `<option value="${g.id}" ${state.inqGC === g.id ? 'selected' : ''}>${g.ar}</option>`).join('')}</select></div>
+            <select class="select" id="inqGC"><option value="auto">اكتشاف تلقائي</option>${IB.globalContexts.map((g) => `<option value="${g.id}" ${state.inqGC === g.id ? 'selected' : ''}>${g.ar}</option>`).join('')}</select></div>
           <div class="field"><label for="inqKC">المفهوم الرئيسي</label>
-            <select class="select" id="inqKC"><option value="auto">🪄 تلقائي</option>${IB.keyConcepts.map(([a, e]) => `<option value="${a}" ${state.inqKC === a ? 'selected' : ''}>${a} (${e})</option>`).join('')}</select></div>
+            <select class="select" id="inqKC"><option value="auto">تلقائي</option>${IB.keyConcepts.map(([a, e]) => `<option value="${a}" ${state.inqKC === a ? 'selected' : ''}>${a} (${e})</option>`).join('')}</select></div>
           <button class="btn btn-primary btn-lg" id="inqGo">${icon('sparkles')} ولّد الأسئلة</button>
         </div>
         <div class="chips" style="margin-top:12px">${['الطاقة الشمسية', 'حضارة دلمون', 'التنمر الإلكتروني', 'الذكاء الاصطناعي', 'ترشيد المياه', 'الزخرفة الإسلامية'].map((x) => `<button class="chip" data-inq-sample="${x}">${x}</button>`).join('')}</div>
@@ -1095,7 +1097,7 @@
     };
     const lps = shuffle(IB.learnerProfile).slice(0, 3);
     const soi = `يساعدنا فهم «${kc}» في ${topic} على إدراك ${GC_PHRASE[gcId]} واتخاذ قرارات أكثر وعياً.`;
-    const cols = [['f', 'أسئلة واقعية', 'Factual', '📌', 'إجابتها معلومات يمكن التحقق منها.'], ['c', 'أسئلة مفاهيمية', 'Conceptual', '🧩', 'تربط الأفكار بالمفاهيم الكبرى وتنقلها لسياقات جديدة.'], ['d', 'أسئلة جدلية', 'Debatable', '⚖️', 'تحتمل أكثر من إجابة وتحتاج أدلة وموقفاً.']];
+    const cols = [['f', 'أسئلة واقعية', 'Factual', '01', 'إجابتها معلومات يمكن التحقق منها.'], ['c', 'أسئلة مفاهيمية', 'Conceptual', '02', 'تربط الأفكار بالمفاهيم الكبرى وتنقلها لسياقات جديدة.'], ['d', 'أسئلة جدلية', 'Debatable', '03', 'تحتمل أكثر من إجابة وتحتاج أدلة وموقفاً.']];
     $('#inqOut').innerHTML = `
       <div class="inq-ctx">
         <div class="card"><small class="eyebrow">السياق العالمي</small><b>${gc.ar}</b><small class="en muted">${gc.en}</small><p class="muted">${gc.hint}</p></div>
@@ -1105,14 +1107,14 @@
       <div class="inq-cols">
         ${cols.map(([k, ar, en, e, d], ci) => `
           <div class="card inq-col q-${k}" style="animation-delay:${ci * 90}ms">
-            <div class="inq-col-head"><span>${e}</span><div><b>${ar}</b><small class="en">${en}</small></div></div>
+            <div class="inq-col-head"><span class="en">${e}</span><div><b>${ar}</b><small class="en">${en}</small></div></div>
             <p class="muted small">${d}</p>
             <ol>${sets[k].map((q) => `<li><span>${esc(q)}</span><button class="icon-btn sm" data-copy="${esc(q)}" title="نسخ">${icon('copy')}</button></li>`).join('')}</ol>
           </div>`).join('')}
       </div>
       <div class="card lp-card">
-        <div class="card-title" style="margin-bottom:12px">🧭 سمات المتعلم التي ستنمّيها في هذا الاستقصاء</div>
-        <div class="lp-grid">${lps.map((l) => `<div class="lp"><span>${l.emoji}</span><div><b>${l.ar} <small class="en muted">${l.en}</small></b><p class="muted">${esc((LP_REASON[l.ar] || '').replace(/\{t\}/g, topic))}</p></div></div>`).join('')}</div>
+        <div class="card-title" style="margin-bottom:12px">${icon('compass')} سمات المتعلم التي ستنمّيها في هذا الاستقصاء</div>
+        <div class="lp-grid">${lps.map((l) => `<div class="lp"><div><b>${l.ar} <small class="en muted">${l.en}</small></b><p class="muted">${esc((LP_REASON[l.ar] || '').replace(/\{t\}/g, topic))}</p></div></div>`).join('')}</div>
         <div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="inqAgain">${icon('refresh')} أسئلة أخرى</button><span class="spacer"></span><button class="btn btn-soft btn-sm" id="inqCopyAll">${icon('copy')} نسخ الكل</button></div>
       </div>`;
     $('#inqCopyAll').onclick = () => {
@@ -1129,21 +1131,21 @@
     const used = [...new Set(D.wisdom.map((w) => w.subject))];
     body.innerHTML = `
       <div class="card wisdom-intro">
-        <div><h3>🦉 بنك "أخطاء الأبطال" — Wall of Wisdom</h3><p class="muted">أخطاء حقيقية وقع فيها طلاب سابقون، وكيف صححوها ليصلوا إلى المستوى 7. اقلب البطاقة لترى الحل.</p></div>
-        <div class="chips"><button class="chip ${state.wisdomSubject === 'all' ? 'active' : ''}" data-wsub="all">الكل</button>${used.map((id) => { const s = subj(id); return `<button class="chip ${state.wisdomSubject === id ? 'active' : ''}" data-wsub="${id}">${s.icon} ${esc(s.name)}</button>`; }).join('')}</div>
+        <div><h3>بنك "أخطاء الأبطال" — Wall of Wisdom</h3><p class="muted">أخطاء حقيقية وقع فيها طلاب سابقون، وكيف صححوها ليصلوا إلى المستوى 7. اقلب البطاقة لترى الحل.</p></div>
+        <div class="chips"><button class="chip ${state.wisdomSubject === 'all' ? 'active' : ''}" data-wsub="all">الكل</button>${used.map((id) => { const s = subj(id); return `<button class="chip ${state.wisdomSubject === id ? 'active' : ''}" data-wsub="${id}">${mk(s)} ${esc(s.name)}</button>`; }).join('')}</div>
       </div>
       <div class="wisdom-grid">
         ${list.map((w, i) => { const s = subj(w.subject); return `
           <button class="flip" data-flip style="--c:${s.color};animation-delay:${i * 50}ms" aria-label="اقلب البطاقة">
             <span class="flip-inner">
               <span class="flip-face front">
-                <span class="row"><span class="badge" style="color:${s.color}">${s.icon} ${esc(s.name)}</span><span class="crit crit-${w.criterion}">${w.criterion}</span><span class="spacer"></span><span class="lvl en">${w.from}</span></span>
-                <span class="flip-label">❌ الخطأ</span>
+                <span class="row"><span class="badge">${mk(s)} ${esc(s.name)}</span><span class="crit crit-${w.criterion}">${w.criterion}</span><span class="spacer"></span><span class="lvl en">${w.from}</span></span>
+                <span class="flip-label">الخطأ</span>
                 <span class="flip-text">${esc(w.mistake)}</span>
                 <span class="flip-hint">${icon('flip')} اضغط لترى كيف وصل إلى ${w.to}</span>
               </span>
               <span class="flip-face back">
-                <span class="row"><span class="flip-label">✅ التصحيح</span><span class="spacer"></span><span class="lvl up en">${w.from} → ${w.to}</span></span>
+                <span class="row"><span class="flip-label">التصحيح</span><span class="spacer"></span><span class="lvl up en">${w.from} → ${w.to}</span></span>
                 <span class="flip-text">${esc(w.fix)}</span>
                 <small class="muted">— ${esc(w.author || '')}</small>
               </span>
@@ -1156,11 +1158,11 @@
   function renderSOSLauncher(body) {
     body.innerHTML = `
       <div class="card sos-launch">
-        <div class="sos-launch-art">🆘</div>
+        <div class="sos-launch-art">${icon('lifebuoy')}</div>
         <div class="grow">
           <h3>وضع الإنقاذ السريع — SOS Study Mode</h3>
           <p class="muted">لليلة الاختبار: أهم القواعد والأفكار، أكثر الأخطاء التي يخصم عليها المعلمون، ومؤقت بومودورو مع ضوضاء بيضاء للتركيز.</p>
-          <div class="chips" style="margin-top:14px">${D.subjects.map((s) => `<button class="chip" data-sos-subject="${s.id}">${s.icon} ${esc(s.name)}</button>`).join('')}</div>
+          <div class="chips" style="margin-top:14px">${D.subjects.map((s) => `<button class="chip" data-sos-subject="${s.id}">${mk(s)} ${esc(s.name)}</button>`).join('')}</div>
         </div>
       </div>`;
   }
@@ -1183,16 +1185,16 @@
       el.innerHTML = `
         <div class="sos-top">
           <div class="row"><span class="sos-badge">SOS</span><b>وضع الإنقاذ السريع</b></div>
-          <div class="chips scroll sos-subjects">${D.subjects.map((x) => `<button class="chip ${x.id === sid ? 'active' : ''}" data-sos-pick="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>
+          <div class="chips scroll sos-subjects">${D.subjects.map((x) => `<button class="chip ${x.id === sid ? 'active' : ''}" data-sos-pick="${x.id}">${mk(x)} ${esc(x.name)}</button>`).join('')}</div>
           <button class="icon-btn" data-sos-close aria-label="خروج">${icon('x')}</button>
         </div>
         <div class="sos-grid">
           <section class="sos-panel" style="--c:${s.color}">
-            <h3>${s.icon} أهم القواعد والأفكار <small class="muted">${done.length}/${data.ideas.length}</small></h3>
+            <h3>${mk(s)} أهم القواعد والأفكار <small class="muted">${done.length}/${data.ideas.length}</small></h3>
             <ul class="sos-list">${data.ideas.map((t, i) => `<li><label class="check"><input type="checkbox" data-sos-check="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('') || '<li class="muted">لم تُضف أفكار بعد.</li>'}</ul>
-            <h3 class="warn-h">⚠️ أخطاء يخصم عليها المعلمون</h3>
+            <h3 class="warn-h">أخطاء يخصم عليها المعلمون</h3>
             <ul class="sos-list bad">${data.mistakes.map((t) => `<li>${esc(t)}</li>`).join('') || '<li class="muted">—</li>'}</ul>
-            ${nextA ? `<div class="sos-next">⏰ ${esc(nextA.title)} — <b>${relDay(nextA.date, now())}</b> · المعيار ${esc(nextA.criteria)}</div>` : ''}
+            ${nextA ? `<div class="sos-next"> ${esc(nextA.title)} — <b>${relDay(nextA.date, now())}</b> · المعيار ${esc(nextA.criteria)}</div>` : ''}
             <div class="row wrap" style="margin-top:12px">${D.files.filter((f) => f.subject === sid && (f.tags || []).includes('مراجعة نهائية')).map((f) => `<button class="btn btn-ghost btn-sm" data-preview="${f.id}">${icon('file')} ${esc(f.title)}</button>`).join('')}</div>
           </section>
           <section class="sos-panel pomo">
@@ -1208,8 +1210,8 @@
               <button class="btn btn-primary btn-lg pomo-main" id="pomoToggle">${icon('play')} ابدأ</button>
               <button class="icon-btn ${Pomo.noise ? 'on' : ''}" id="pomoNoise" title="ضوضاء بيضاء للتركيز">${icon('volume')}</button>
             </div>
-            <p class="muted pomo-sessions">جلسات مكتملة اليوم: <b class="en">${Pomo.sessions}</b> ${'🍅'.repeat(Math.min(Pomo.sessions, 8))}</p>
-            <p class="pomo-tip">💡 ضع الهاتف بعيداً، واكتب ما يشتت ذهنك على ورقة جانبية لتعود إليه لاحقاً.</p>
+            <p class="muted pomo-sessions">جلسات مكتملة اليوم: <b class="en">${Pomo.sessions}</b> ${'<i class="pomo-dot"></i>'.repeat(Math.min(Pomo.sessions, 8))}</p>
+            <p class="pomo-tip">ضع الهاتف بعيداً، واكتب ما يشتت ذهنك على ورقة جانبية لتعود إليه لاحقاً.</p>
           </section>
         </div>`;
       drawPomo();
@@ -1248,9 +1250,9 @@
       Pomo.left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
       if (Pomo.left === 0) {
         clearInterval(Pomo.timer); Pomo.running = false; beep();
-        if (Pomo.mode === 'focus') { Pomo.sessions++; Passport.award('pomodoro', 10); celebrate('🍅 أحسنت! أكملت جلسة تركيز — خذ راحة قصيرة.'); setPomoMode(Pomo.sessions % 4 === 0 ? 'long' : 'short'); }
-        else { toast('انتهت الراحة — هيا إلى جلسة جديدة 💪', 'info'); setPomoMode('focus'); }
-        const s = $('.pomo-sessions'); if (s) s.innerHTML = `جلسات مكتملة اليوم: <b class="en">${Pomo.sessions}</b> ${'🍅'.repeat(Math.min(Pomo.sessions, 8))}`;
+        if (Pomo.mode === 'focus') { Pomo.sessions++; Passport.award('pomodoro', 10); celebrate(' أحسنت! أكملت جلسة تركيز — خذ راحة قصيرة.'); setPomoMode(Pomo.sessions % 4 === 0 ? 'long' : 'short'); }
+        else { toast('انتهت الراحة — هيا إلى جلسة جديدة', 'info'); setPomoMode('focus'); }
+        const s = $('.pomo-sessions'); if (s) s.innerHTML = `جلسات مكتملة اليوم: <b class="en">${Pomo.sessions}</b> ${'<i class="pomo-dot"></i>'.repeat(Math.min(Pomo.sessions, 8))}`;
         $$('#pomoModes button').forEach((b) => b.classList.toggle('active', b.dataset.pm === Pomo.mode));
       }
       drawPomo();
@@ -1260,12 +1262,12 @@
   function drawPomo() {
     const t = $('#pomoTime'); if (!t) return;
     t.textContent = `${pad(Math.floor(Pomo.left / 60))}:${pad(Pomo.left % 60)}`;
-    $('#pomoLabel').textContent = Pomo.mode === 'focus' ? (Pomo.running ? 'ركّز… أنت تستطيع' : 'جلسة تركيز') : 'وقت الراحة ☕';
+    $('#pomoLabel').textContent = Pomo.mode === 'focus' ? (Pomo.running ? 'ركّز… أنت تستطيع' : 'جلسة تركيز') : 'وقت الراحة';
     const C = 2 * Math.PI * 96; const fg = $('#pomoFg');
     fg.style.strokeDashoffset = C * (Pomo.left / Pomo.total);
     fg.classList.toggle('break', Pomo.mode !== 'focus');
     $('#pomoToggle').innerHTML = Pomo.running ? `${icon('pause')} إيقاف مؤقت` : `${icon('play')} ${Pomo.left < Pomo.total ? 'استئناف' : 'ابدأ'}`;
-    document.title = Pomo.running ? `⏱ ${t.textContent} — وضع الإنقاذ` : 'ميثاق MYP — منصة طلاب البكالوريا الدولية';
+    document.title = Pomo.running ? ` ${t.textContent} — وضع الإنقاذ` : 'ميثاق MYP — منصة طلاب البكالوريا الدولية';
   }
   function audioCtx() { Pomo.audio = Pomo.audio || new (window.AudioContext || window.webkitAudioContext)(); return Pomo.audio; }
   function beep() {
@@ -1276,7 +1278,7 @@
       const ctx = audioCtx(); const len = ctx.sampleRate * 2; const buf = ctx.createBuffer(1, len, ctx.sampleRate); const data = buf.getChannelData(0);
       let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; data[i] = last * 3.2; } // ضوضاء بنية هادئة
       const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const g = ctx.createGain(); g.gain.value = .35; src.connect(g); g.connect(ctx.destination); src.start();
-      Pomo.noise = src; toast('🌊 ضوضاء التركيز تعمل');
+      Pomo.noise = src; toast(' ضوضاء التركيز تعمل');
     } catch (e) { toast('المتصفح لا يدعم الصوت', 'err'); }
   }
   function stopNoise() { if (Pomo.noise) { try { Pomo.noise.stop(); } catch (e) { /* */ } Pomo.noise = null; } }
@@ -1296,9 +1298,9 @@
           <div class="pc-shine"></div>
           <div class="pc-top"><span class="brand-mark sm">م</span><div><b>MYP PASSPORT</b><small>${esc(CFG.SCHOOL_NAME)}</small></div><span class="pc-chip"></span></div>
           <div class="pc-body">
-            <div class="pc-avatar">${p.name ? esc(p.name.trim()[0]) : '🎓'}</div>
+            <div class="pc-avatar">${p.name ? esc(p.name.trim()[0]) : icon('idcard')}</div>
             <div class="grow">
-              <input class="pc-name" id="passName" value="${esc(p.name)}" placeholder="اكتب اسمك هنا ✍️" maxlength="40" aria-label="اسم الطالب">
+              <input class="pc-name" id="passName" value="${esc(p.name)}" placeholder="اكتب اسمك هنا " maxlength="40" aria-label="اسم الطالب">
               <p>${esc(sec.myp)} · ${esc(sec.name)}</p>
               <p class="en pc-id">${esc(p.id)}</p>
             </div>
@@ -1313,16 +1315,16 @@
         <div class="card">
           <div class="card-title" style="margin-bottom:10px">${icon('star')} التقدّم للمستوى التالي</div>
           <div class="lvl-bar"><span style="width:${lv.pct}%"></span></div>
-          <p class="muted" style="margin-top:8px">${lv.next ? `باقي <b>${lv.next.min - p.points}</b> نقطة لتصبح <b>${lv.next.name}</b>` : 'وصلت لأعلى مستوى! 👑'}</p>
+          <p class="muted" style="margin-top:8px">${lv.next ? `باقي <b>${lv.next.min - p.points}</b> نقطة لتصبح <b>${lv.next.name}</b>` : 'وصلت لأعلى مستوى! '}</p>
           <div class="stat-grid">
-            ${[['📚', 'ملفات عاينتها', st.files], ['🔎', 'استقصاءات', st.inquiry], ['🍅', 'جلسات تركيز', st.pomodoro], ['🧮', 'حسابات', st.calc], ['🦉', 'حِكم قلبتها', st.wisdom], ['☀️', 'قصص صباحية', st.stories], ['🧭', 'فعاليات تهمك', st.events], ['📅', 'أيام نشاط', p.days.length]].map(([e, l, v]) => `<div class="stat"><span>${e}</span><b class="en">${v}</b><small>${l}</small></div>`).join('')}
+            ${[['ملفات عاينتها', st.files], ['استقصاءات', st.inquiry], ['جلسات تركيز', st.pomodoro], ['حسابات', st.calc], ['حِكم قلبتها', st.wisdom], ['قصص صباحية', st.stories], ['فعاليات تهمك', st.events], ['أيام نشاط', p.days.length]].map(([l, v]) => `<div class="stat"><b class="en">${v}</b><small>${l}</small></div>`).join('')}
           </div>
         </div>
       </div>
       <div class="card" style="margin-top:18px">
         <div class="card-title" style="margin-bottom:14px">${icon('medal')} الأوسمة والأختام</div>
         <div class="badge-grid">
-          ${BADGES.map((b) => { const on = p.badges.includes(b.id); return `<div class="stamp ${on ? 'on' : ''}" title="${esc(b.hint)}"><span class="stamp-emoji">${b.emoji}</span><b>${b.name}</b><small>${on ? (b.lp ? 'سمة: ' + b.lp : 'مكتمل') : b.hint}</small></div>`; }).join('')}
+          ${BADGES.map((b) => { const on = p.badges.includes(b.id); return `<div class="stamp ${on ? 'on' : ''}" title="${esc(b.hint)}"><span class="stamp-emoji">${icon(on ? 'medal' : 'lock')}</span><b>${b.name}</b><small>${on ? (b.lp ? 'سمة: ' + b.lp : 'مكتمل') : b.hint}</small></div>`; }).join('')}
         </div>
         <div class="row" style="margin-top:16px"><span class="muted small">تُحفظ بيانات الجواز على هذا الجهاز فقط.</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" id="passReset">${icon('trash')} إعادة تعيين الجواز</button></div>
       </div>`;
@@ -1343,9 +1345,9 @@
       body: `<div class="search-box"><span>${icon('search')}</span><input class="input input-lg" id="palQ" placeholder="اكتب: معادلات، دلمون، حاسبة، رحلة…" autocomplete="off"></div><div id="palRes" class="pal-res"></div>`
     });
     const tools = [
-      { t: 'حاسبة معايير IB', s: 'أدوات', go: '#tools/calc', e: '🧮' }, { t: 'مولّد أسئلة الاستقصاء', s: 'أدوات', go: '#tools/inquiry', e: '🔎' },
-      { t: 'أخطاء الأبطال', s: 'أدوات', go: '#tools/wisdom', e: '🦉' }, { t: 'وضع الإنقاذ SOS', s: 'أدوات', act: () => openSOS(), e: '🆘' },
-      { t: 'الجدول الدراسي', s: 'صفحات', go: '#timetable', e: '🗓️' }, { t: 'جواز MYP', s: 'صفحات', go: '#passport', e: '🪪' }, { t: 'العد التنازلي', s: 'صفحات', go: '#countdown', e: '⏳' }
+      { t: 'حاسبة معايير IB', s: 'أدوات', go: '#tools/calc', e: icon('calc') }, { t: 'مولّد أسئلة الاستقصاء', s: 'أدوات', go: '#tools/inquiry', e: icon('search') },
+      { t: 'أخطاء الأبطال', s: 'أدوات', go: '#tools/wisdom', e: icon('bulb') }, { t: 'وضع الإنقاذ SOS', s: 'أدوات', act: () => openSOS(), e: icon('lifebuoy') },
+      { t: 'الجدول الدراسي', s: 'صفحات', go: '#timetable', e: icon('calendar') }, { t: 'جواز MYP', s: 'صفحات', go: '#passport', e: icon('idcard') }, { t: 'العد التنازلي', s: 'صفحات', go: '#countdown', e: icon('clock') }
     ];
     let items = [];
     const draw = () => {
@@ -1353,9 +1355,9 @@
       const match = (s) => !q || s.toLowerCase().includes(q);
       items = [
         ...tools.filter((x) => match(x.t)),
-        ...D.files.filter((f) => match(f.title + ' ' + f.unit + ' ' + subj(f.subject).name + ' ' + (f.tags || []).join(' '))).slice(0, 8).map((f) => ({ t: f.title, s: subj(f.subject).name + ' · ' + f.type, e: subj(f.subject).icon, act: () => openPreview(f.id) })),
-        ...D.events.filter((e) => match(e.title + ' ' + e.category)).slice(0, 4).map((e) => ({ t: e.title, s: 'فعالية · ' + fmtShort(e.date), e: e.emoji, go: '#events' })),
-        ...D.terms.filter((t) => match(t.en + ' ' + t.ar)).slice(0, 4).map((t) => ({ t: t.ar + ' — ' + t.en, s: 'مصطلح IB', e: '💡', act: () => openModal({ title: `💡 ${esc(t.ar)}`, size: 'sm', body: `<p class="term-en en">${esc(t.en)}</p><p class="term-def">${esc(t.def)}</p><p class="term-ex">${esc(t.example || '')}</p>` }) }))
+        ...D.files.filter((f) => match(f.title + ' ' + f.unit + ' ' + subj(f.subject).name + ' ' + (f.tags || []).join(' '))).slice(0, 8).map((f) => ({ t: f.title, s: subj(f.subject).name + ' · ' + f.type, e: icon('file'), act: () => openPreview(f.id) })),
+        ...D.events.filter((e) => match(e.title + ' ' + e.category)).slice(0, 4).map((e) => ({ t: e.title, s: 'فعالية · ' + fmtShort(e.date), e: icon('calendar'), go: '#events' })),
+        ...D.terms.filter((t) => match(t.en + ' ' + t.ar)).slice(0, 4).map((t) => ({ t: t.ar + ' — ' + t.en, s: 'مصطلح IB', e: icon('bulb'), act: () => openModal({ title: `${icon('bulb')} ${esc(t.ar)}`, size: 'sm', body: `<p class="term-en en">${esc(t.en)}</p><p class="term-def">${esc(t.def)}</p><p class="term-ex">${esc(t.example || '')}</p>` }) }))
       ].slice(0, 14);
       $('#palRes').innerHTML = items.map((x, i) => `<button class="pal-item ${i === 0 ? 'sel' : ''}" data-pi="${i}"><span class="pal-e">${x.e}</span><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${icon('chevL')}</button>`).join('') || '<div class="empty">لا نتائج</div>';
     };
@@ -1448,7 +1450,7 @@
       if ((el = t.closest('[data-evcat]'))) { state.evCat = el.dataset.evcat; return renderEvents(); }
       if ((el = t.closest('[data-interest]'))) {
         const arr = readLS(LS.interested, []); const id = el.dataset.interest; const i = arr.indexOf(id);
-        if (i >= 0) arr.splice(i, 1); else { arr.push(id); Passport.award('events', 3); toast('سنذكّرك بهذه الفعالية في صفحتك ⭐'); }
+        if (i >= 0) arr.splice(i, 1); else { arr.push(id); Passport.award('events', 3); toast('سنذكّرك بهذه الفعالية في صفحتك'); }
         writeLS(LS.interested, arr); return renderEvents();
       }
       if ((el = t.closest('[data-ics]'))) return downloadICS(el.dataset.ics);
@@ -1477,13 +1479,13 @@
   /** إعادة رسم كل شيء عند تعديل البيانات من لوحة التحكم (تبويب آخر) */
   Store.subscribe((data) => {
     D = data; applyBranding(); renderAnnounce(); renderRoute(state.route);
-    toast('تم تحديث المحتوى من لوحة التحكم ✨', 'info');
+    toast('تم تحديث المحتوى من لوحة التحكم', 'info');
   });
 
   function applyBranding() {
     $('#brandName').textContent = CFG.SITE_NAME;
     $('#brandSchool').textContent = CFG.SCHOOL_NAME;
-    $('#footText').textContent = `© ${CFG.ACADEMIC_YEAR} ${CFG.SITE_NAME} — ${CFG.SCHOOL_NAME} · مملكة البحرين 🇧🇭`;
+    $('#footText').textContent = `© ${CFG.ACADEMIC_YEAR} ${CFG.SITE_NAME} — ${CFG.SCHOOL_NAME} · مملكة البحرين `;
   }
 
   function fillIcons(root = document) { $$('[data-ic]', root).forEach((el) => { el.outerHTML = icon(el.dataset.ic); }); }

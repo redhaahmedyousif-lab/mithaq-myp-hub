@@ -3,26 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080b18">
+  <meta name="theme-color" content="#F9FAFB">
   <meta name="description" content="منصة طلاب برنامج السنوات المتوسطة IB MYP — نبض اليوم، الجدول الذكي، خزنة الملخصات، العد التنازلي، وأدوات IB الذكية.">
   <title>ميثاق MYP — منصة طلاب البكالوريا الدولية</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c5cff'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='64' height='64' rx='18' fill='url(%23g)'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='800'>م</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%231D4ED8'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='800'>م</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@500;700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <!-- تطبيق الثيم قبل الرسم لتجنب الوميض -->
   <script>(function(){try{var t=localStorage.getItem('mithaq-myp:theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 </head>
 <body>
-  <div class="mesh" aria-hidden="true"><span></span><i></i></div>
-
   <!-- شريط الإعلانات (يُدار من لوحة التحكم) -->
   <div id="announce" class="announce" hidden></div>
 
   <!-- ====================== الترويسة ====================== -->
-  <header class="topbar glass">
+  <header class="topbar">
     <a href="#home" class="brand" aria-label="الرئيسية">
       <span class="brand-mark">م</span>
       <span class="brand-text">
@@ -61,7 +59,7 @@
           <div class="hero-top">
             <div>
               <p class="eyebrow" id="heroDate"></p>
-              <h1 class="hero-title"><span id="heroGreeting">صباح الخير</span> <span class="wave">👋</span></h1>
+              <h1 class="hero-title"><span id="heroGreeting">صباح الخير</span></h1>
               <p class="hero-sub" id="heroSub"></p>
             </div>
             <div class="hero-section">
@@ -70,7 +68,7 @@
             </div>
           </div>
           <div class="stories-strip">
-            <p class="strip-label"><span class="live-dot"></span> كبسولة "5 دقائق قبل الطابور"</p>
+            <p class="strip-label"><span class="live-dot"></span> كبسولة «5 دقائق قبل الطابور»</p>
             <div class="stories" id="storiesRow"></div>
           </div>
         </article>
@@ -125,12 +123,12 @@
 
         <!-- أدوات سريعة -->
         <article class="card b-quick">
-          <div class="card-title" style="margin-bottom:14px"><span class="title-ico" data-ic="zap"></span> أدوات في لحظة الحاجة</div>
+          <div class="card-head"><div class="card-title"><span class="title-ico" data-ic="zap"></span> أدوات في لحظة الحاجة</div></div>
           <div class="quick-grid">
-            <a href="#tools/calc" class="quick q1"><span>🧮</span><b>حاسبة المعايير</b><small>من 32 إلى 1–7</small></a>
-            <a href="#tools/inquiry" class="quick q2"><span>🔎</span><b>مولّد الاستقصاء</b><small>أسئلة ذكية فوراً</small></a>
-            <button class="quick q3" data-open-sos><span>🆘</span><b>وضع الإنقاذ</b><small>ليلة الاختبار</small></button>
-            <a href="#tools/wisdom" class="quick q4"><span>🦉</span><b>أخطاء الأبطال</b><small>تعلّم من غيرك</small></a>
+            <a href="#tools/calc" class="quick q1"><span data-ic="calc"></span><b>حاسبة المعايير</b><small>من 32 إلى 1–7</small></a>
+            <a href="#tools/inquiry" class="quick q2"><span data-ic="search"></span><b>مولّد الاستقصاء</b><small>أسئلة ذكية فوراً</small></a>
+            <button class="quick q3" data-open-sos><span data-ic="lifebuoy"></span><b>وضع الإنقاذ</b><small>ليلة الاختبار</small></button>
+            <a href="#tools/wisdom" class="quick q4"><span data-ic="bulb"></span><b>أخطاء الأبطال</b><small>تعلّم من غيرك</small></a>
           </div>
         </article>
 
@@ -168,7 +166,7 @@
         <div>
           <p class="eyebrow">Smart File Vault</p>
           <h2>خزنة الملفات والملخصات</h2>
-          <p class="muted">المادة ⬅ الوحدة ⬅ المعيار ⬅ نوع الملف — كل شيء في مكانه.</p>
+          <p class="muted">المادة ← الوحدة ← المعيار ← نوع الملف — كل شيء في مكانه.</p>
         </div>
         <div class="seg" id="vaultMode">
           <button data-mode="tree" class="active"><span data-ic="folder"></span> مجلدات</button>
@@ -223,10 +221,10 @@
           <p class="muted">أدوات صُممت لتنفعك في اللحظة الحاسمة.</p>
         </div>
         <div class="seg" id="toolTabs">
-          <button data-tool="calc" class="active">🧮 الحاسبة</button>
-          <button data-tool="inquiry">🔎 الاستقصاء</button>
-          <button data-tool="wisdom">🦉 أخطاء الأبطال</button>
-          <button data-tool="sos">🆘 الإنقاذ</button>
+          <button data-tool="calc" class="active">الحاسبة</button>
+          <button data-tool="inquiry">الاستقصاء</button>
+          <button data-tool="wisdom">أخطاء الأبطال</button>
+          <button data-tool="sos">الإنقاذ</button>
         </div>
       </div>
       <div id="toolBody"></div>
@@ -251,7 +249,7 @@
   </footer>
 
   <!-- شريط التنقل السفلي للجوال -->
-  <nav class="tabbar glass" aria-label="التنقل">
+  <nav class="tabbar" aria-label="التنقل">
     <a href="#home" data-route="home"><span data-ic="home"></span><small>الرئيسية</small></a>
     <a href="#timetable" data-route="timetable"><span data-ic="calendar"></span><small>الجدول</small></a>
     <a href="#vault" data-route="vault"><span data-ic="folder"></span><small>الخزنة</small></a>

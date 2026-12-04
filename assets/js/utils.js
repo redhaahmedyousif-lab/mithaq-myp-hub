@@ -163,7 +163,7 @@
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = t === 'dark' ? '#0b0f1f' : '#f4f6fb';
+    if (meta) meta.content = t === 'dark' ? '#0F1115' : '#F9FAFB';
     $$('[data-theme-icon]').forEach((el) => { el.innerHTML = icon(t === 'dark' ? 'sun' : 'moon'); });
   }
   function toggleTheme() {
