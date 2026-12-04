@@ -838,7 +838,11 @@
     const s = subj(f.subject);
     Passport.award('files', 3);
     const isEmbeddable = f.url && /^https?:\/\//.test(f.url);
-    const embedUrl = isEmbeddable ? f.url.replace(/\/view(\?.*)?$/, '/preview') : '';
+    // نوع المعاينة: صورة مباشرة، ملفات Office عبر عارض مايكروسوفت، وغيرها (PDF / Google Drive) في إطار
+    const path = isEmbeddable ? f.url.split('?')[0].toLowerCase() : '';
+    const isImage = /\.(png|jpe?g|webp|gif|svg)$/.test(path);
+    const isOffice = /\.(docx?|pptx?|xlsx?)$/.test(path);
+    const embedUrl = !isEmbeddable ? '' : isOffice ? 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(f.url) : f.url.replace(/\/view(\?.*)?$/, '/preview');
     const m = openModal({
       title: `<span class="fc-type mini" style="--t:${(TYPE_META[f.type] || [])[1]}">${icon((TYPE_META[f.type] || ['file'])[0])}</span> ${esc(f.title)}`, size: 'lg', cls: 'preview-modal',
       body: `
@@ -849,11 +853,12 @@
           <span class="badge">${esc(f.type)}</span>
           ${(f.tags || []).map((t) => `<span class="badge accent"># ${esc(t)}</span>`).join('')}
         </div>
-        ${isEmbeddable ? `<div class="pv-frame"><iframe src="${esc(embedUrl)}" loading="lazy" title="${esc(f.title)}" allow="autoplay"></iframe></div>` : ''}
+        ${isImage ? `<div class="pv-frame pv-img"><img src="${esc(f.url)}" alt="${esc(f.title)}"></div>` : isEmbeddable ? `<div class="pv-frame"><iframe src="${esc(embedUrl)}" loading="lazy" title="${esc(f.title)}" allow="autoplay"></iframe></div>` : ''}
         ${f.content ? `<div class="prose pv-doc" id="pvDoc">${md(f.content)}</div>` : ''}
         ${!f.content && !isEmbeddable ? '<div class="empty">لا يوجد محتوى للمعاينة.</div>' : ''}`,
       footer: `
         ${f.url ? `<a class="btn btn-primary" href="${esc(f.url)}" target="_blank" rel="noopener">${icon('external')} فتح الملف الأصلي</a>` : ''}
+        ${Store.downloadUrl(f.url) ? `<a class="btn btn-ghost" href="${esc(Store.downloadUrl(f.url))}" rel="noopener">${icon('download')} تحميل</a>` : ''}
         ${f.content ? `<button class="btn btn-ghost" data-print>${icon('printer')} طباعة A4</button>` : ''}
         <button class="btn btn-ghost" data-copylink>${icon('link')} نسخ الرابط</button>`
     });
@@ -1477,9 +1482,9 @@
   }
 
   /** إعادة رسم كل شيء عند تعديل البيانات من لوحة التحكم (تبويب آخر) */
-  Store.subscribe((data) => {
+  Store.subscribe((data, info = {}) => {
     D = data; applyBranding(); renderAnnounce(); renderRoute(state.route);
-    toast('تم تحديث المحتوى من لوحة التحكم', 'info');
+    toast(info.remote ? 'وصل تحديث جديد من الإدارة' : 'تم تحديث المحتوى من لوحة التحكم', 'info');
   });
 
   function applyBranding() {
@@ -1497,6 +1502,13 @@
     if (!D.sections.find((s) => s.id === state.section)) state.section = D.sections[0].id;
     bind();
     renderAnnounce();
+    // الوضع السحابي: نجلب أحدث نسخة منشورة قبل الرسم الأول (بحد أقصى 4 ثوانٍ، ثم نكمل بآخر نسخة محفوظة)
+    if (Store.isCloud()) {
+      document.body.classList.add('cloud-loading');
+      await Promise.race([Store.syncFromRemote(), new Promise((r) => setTimeout(r, 4000))]);
+      D = Store.get();
+      document.body.classList.remove('cloud-loading');
+    }
     Passport.visit();
     route();
     if (NOW_OVERRIDE) toast(`وضع المحاكاة: الوقت ${fmtFull(now())} ${pad(now().getHours())}:${pad(now().getMinutes())}`, 'info', 4000);
@@ -1505,8 +1517,8 @@
     setInterval(() => { if (state.route === 'home') tickCountdown(); const c = $('#liveClock'); if (c) { const n = now(); c.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`; } }, 1000);
     setInterval(() => { if (state.route === 'home') renderNow(); if (state.route === 'timetable') renderTimetable(); }, 30000);
 
-    // جلب نسخة سحابية إن كان المصدر مضبوطاً
-    if (await Store.syncFromRemote()) { D = Store.get(); renderRoute(state.route); }
+    // التحديث الحي: أي تعديل ينشره الأدمن يظهر هنا خلال ثوانٍ دون إعادة تحميل الصفحة
+    Store.startLive();
   }
 
   init();

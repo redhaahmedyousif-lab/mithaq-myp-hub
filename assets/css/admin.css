@@ -177,3 +177,19 @@ code { font-family: var(--font-en); background: var(--surface-2); padding: 1px 6
 .admin { gap: 0; padding: 0; }
 .main > #page, .main > main { padding: 8px 32px 48px; }
 @media (max-width: 980px) { .main > #page, .main > main { padding: 8px 16px 40px; } }
+
+/* حالة الحفظ السحابي + حقل الرفع */
+.save-state.local .dot { background: var(--warn); }
+.save-state.cloud.idle .dot { background: var(--ok); }
+.save-state.syncing .dot { background: var(--accent); animation: blink 1s infinite; }
+.upload-field { display: flex; gap: 8px; align-items: center; }
+.upload-field .input { flex: 1; }
+.upload-field label.btn { cursor: pointer; flex-shrink: 0; }
+.upload-field label.disabled { opacity: .5; cursor: not-allowed; }
+.upload-status { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.up-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.up-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.upload-status small { font-size: .75rem; color: var(--muted); }
+.upload-status.done small { color: var(--ok); }
+.upload-status.err small { color: var(--danger); }
+.upload-status.err .up-bar i { background: var(--danger); }

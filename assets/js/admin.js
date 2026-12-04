@@ -23,9 +23,14 @@
   /* ======================================================================
      1) المصادقة (Authentication)
      ======================================================================
-     ⚠️ تنبيه أمني: هذه حماية على مستوى الواجهة فقط (مناسبة لموقع ثابت).
-     لحماية حقيقية للبيانات استخدم Supabase مع Row Level Security. */
-  function isLoggedIn() { const exp = +sessionStorage.getItem(K.session) || 0; return exp > Date.now(); }
+     - الوضع المحلي: كلمة مرور من config.js (حماية على مستوى الواجهة فقط).
+     - الوضع السحابي (Supabase): تسجيل دخول حقيقي عبر Supabase Auth؛ قاعدة البيانات
+       نفسها ترفض أي كتابة من غير الأدمن (سياسات RLS في README) حتى لو قرأ أحدٌ الكود. */
+  function isLoggedIn() {
+    const exp = +sessionStorage.getItem(K.session) || 0;
+    if (Store.needsCloudLogin() && !Store.authUser()) return false;
+    return exp > Date.now();
+  }
   function startSession() { sessionStorage.setItem(K.session, String(Date.now() + (CFG.ADMIN_SESSION_MINUTES || 240) * 60000)); }
   async function checkPassword(pw) {
     const override = localStorage.getItem(K.pwHash);
@@ -36,11 +41,23 @@
     $('#login').hidden = false; $('#admin').hidden = true;
     $('#pwShow').innerHTML = icon('eye');
     $('#pwShow').onclick = () => { const i = $('#pw'); i.type = i.type === 'password' ? 'text' : 'password'; };
+    const cloud = Store.needsCloudLogin();
+    $('#emailField').hidden = !cloud; $('#email').required = cloud;
+    $('#loginMode').textContent = cloud ? 'الدخول بحساب الأدمن في Supabase — التعديلات تُنشر لكل الأجهزة.' : 'وضع محلي: التعديلات تُحفظ على هذا المتصفح فقط.';
+    if (cloud) setTimeout(() => $('#email').focus(), 50);
     $('#loginForm').onsubmit = async (e) => {
       e.preventDefault();
       const f = JSON.parse(localStorage.getItem(K.fails) || '{"n":0,"until":0}');
       if (f.until > Date.now()) { showErr(`محاولات كثيرة. حاول بعد ${Math.ceil((f.until - Date.now()) / 1000)} ثانية`); return; }
-      if (await checkPassword($('#pw').value)) {
+      let okLogin = false;
+      if (Store.needsCloudLogin()) {
+        const btn = $('#loginForm [type=submit]'); btn.disabled = true;
+        try { await Store.signIn($('#email').value.trim(), $('#pw').value); okLogin = true; }
+        catch (err) { showErr(/invalid|credentials/i.test(err.message) ? 'البريد أو كلمة المرور غير صحيحة' : 'تعذر الدخول: ' + err.message); }
+        btn.disabled = false;
+        if (!okLogin) { const card = $('.login-card'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; }
+      } else okLogin = await checkPassword($('#pw').value);
+      if (okLogin) {
         localStorage.removeItem(K.fails); startSession(); boot();
       } else {
         f.n++; if (f.n >= 5) { f.until = Date.now() + 30000; f.n = 0; }
@@ -55,24 +72,40 @@
   /* ======================================================================
      2) الحفظ + السجل + المزامنة السحابية
      ====================================================================== */
+  /** النشر السحابي (مؤجَّل قليلاً لتجميع التعديلات المتتالية في طلب واحد) */
+  let conflictWarned = false;
   const pushRemote = debounce(async () => {
-    if (CFG.DATA_SOURCE === 'local') return;
+    if (!Store.isCloud()) return;
     setSaveState('syncing');
-    try { await Store.pushToRemote(); setSaveState('ok', 'منشور سحابياً'); }
-    catch (e) { setSaveState('err'); toast('فشل النشر السحابي: ' + e.message, 'err', 4000); }
+    try {
+      // حماية من الكتابة فوق تعديلات أدمن آخر نُشرت من جهاز مختلف
+      if (!conflictWarned && await Store.hasRemoteUpdate()) {
+        conflictWarned = true;
+        setSaveState('err', 'نسخة أحدث في السحابة');
+        toast('توجد نسخة أحدث في السحابة من جهاز آخر. اسحبها من الإعدادات أولاً، أو احفظ مجدداً لاستبدالها.', 'err', 7000);
+        return;
+      }
+      conflictWarned = false;
+      await Store.pushToRemote();
+      setSaveState('ok', 'نُشر لكل الأجهزة');
+    } catch (e) { setSaveState('err', 'لم يُنشر سحابياً'); toast('فشل النشر السحابي: ' + e.message + ' — التعديل محفوظ محلياً وسيُعاد النشر مع الحفظ القادم.', 'err', 6000); }
   }, 1200);
   function commit(msg) {
     Store.save(D);
     D = Store.get();
     if (msg) log(msg);
-    setSaveState('ok');
+    if (Store.isCloud()) setSaveState('syncing', 'بانتظار النشر…'); else setSaveState('ok', 'حُفظ على هذا الجهاز');
     pushRemote();
   }
+  /** مؤشر الحفظ في الشريط العلوي — يوضح دائماً هل التعديلات تصل لكل الأجهزة أم لا */
+  const idleText = () => (Store.isCloud() ? 'متصل بالسحابة' : 'وضع محلي — لا يصل للزوار');
   function setSaveState(s, text) {
     const el = $('#saveState'); if (!el) return;
-    el.className = 'save-state ' + s;
-    el.innerHTML = `<span class="dot"></span> ${text || { ok: 'تم الحفظ', syncing: 'جارٍ المزامنة…', err: 'خطأ في المزامنة' }[s]}`;
-    if (s === 'ok') { clearTimeout(setSaveState.t); setSaveState.t = setTimeout(() => { el.innerHTML = '<span class="dot"></span> محفوظ'; }, 2000); }
+    el.className = 'save-state ' + s + (Store.isCloud() ? ' cloud' : ' local');
+    el.title = Store.isCloud() ? 'التعديلات تُنشر إلى ' + Store.adapter().label : 'أضف مفاتيح Supabase في config.js لتظهر التعديلات لكل الأجهزة';
+    el.innerHTML = `<span class="dot"></span> ${text || { ok: 'تم الحفظ', syncing: 'جارٍ المزامنة…', err: 'خطأ في المزامنة', idle: idleText() }[s]}`;
+    clearTimeout(setSaveState.t);
+    if (s === 'ok') setSaveState.t = setTimeout(() => setSaveState('idle'), 2500);
   }
   function log(msg) {
     const arr = JSON.parse(localStorage.getItem(K.log) || '[]');
@@ -118,6 +151,18 @@
         input = `<label class="check switch"><input type="checkbox" id="${id}" name="${f.key}" ${v ? 'checked' : ''}><span class="sw"></span> ${esc(f.checkLabel || 'مفعّل')}</label>`; break;
       case 'color':
         input = `<div class="row"><input type="color" id="${id}" name="${f.key}" value="${esc(v || '#7c5cff')}" style="width:64px"><div class="chips">${['#7c5cff', '#2563eb', '#0891b2', '#059669', '#d97706', '#ea580c', '#e11d48', '#db2777'].map((c) => `<button type="button" class="swatch" style="background:${c}" data-swatch="${c}" data-target="${id}"></button>`).join('')}</div></div>`; break;
+      case 'upload': {
+        // رابط الملف + زر رفع إلى Supabase Storage (يملأ الرابط تلقائياً بعد الرفع)
+        const can = Store.canUpload();
+        input = `<div class="upload-field">
+          <input class="input ltr" type="url" id="${id}" name="${f.key}" value="${esc(v)}" placeholder="https://… (رابط Google Drive أو ملف منشور)">
+          <label class="btn btn-ghost btn-sm ${can ? '' : 'disabled'}" title="${can ? 'رفع ملف من جهازك إلى Supabase Storage' : 'اربط Supabase في config.js لتفعيل الرفع'}">${icon('upload')} رفع ملف
+            <input type="file" hidden data-upload="${id}" ${can ? '' : 'disabled'} accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.zip">
+          </label>
+        </div>
+        <div class="upload-status" data-upload-status="${id}" hidden><span class="up-bar"><i></i></span><small></small></div>`;
+        break;
+      }
       case 'number':
         input = `<input class="input" type="number" id="${id}" name="${f.key}" value="${esc(v)}" ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} ${req}>`; break;
       default:
@@ -152,6 +197,23 @@
       if (at) { const inp = $('#' + at.dataset.target); const cur = inp.value.split(/[,،]/).map((s) => s.trim()).filter(Boolean); if (!cur.includes(at.dataset.addtag)) cur.push(at.dataset.addtag); inp.value = cur.join('، '); }
       const sw = t.closest('[data-swatch]');
       if (sw) $('#' + sw.dataset.target).value = sw.dataset.swatch;
+    });
+    // رفع ملف إلى Supabase Storage ثم وضع رابطه العام في الحقل
+    root.addEventListener('change', async (e) => {
+      const up = e.target.closest('[data-upload]'); if (!up || !up.files[0]) return;
+      const file = up.files[0]; const target = $('#' + up.dataset.upload, root);
+      const box = $(`[data-upload-status="${up.dataset.upload}"]`, root); const bar = $('.up-bar i', box); const txt = $('small', box);
+      box.hidden = false; box.classList.remove('err', 'done'); bar.style.width = '0%'; txt.textContent = 'جارٍ رفع ' + file.name + '…';
+      const submit = root.closest('.modal') && root.closest('.modal').querySelector('[type="submit"], [data-save]');
+      if (submit) submit.disabled = true;
+      try {
+        const r = await Store.uploadFile(file, { onProgress: (p) => { bar.style.width = Math.round(p * 100) + '%'; } });
+        target.value = r.url; bar.style.width = '100%';
+        box.classList.add('done'); txt.textContent = `تم الرفع (${(r.size / 1048576).toFixed(1)}MB) — احفظ السجل لنشره`;
+        const title = root.querySelector('[name="title"]'); if (title && !title.value) title.value = file.name.replace(/\.[^.]+$/, '');
+        log('رفع ملف: ' + file.name);
+      } catch (err) { box.classList.add('err'); txt.textContent = 'فشل الرفع: ' + err.message; }
+      finally { up.value = ''; if (submit) submit.disabled = false; }
     });
     root.addEventListener('input', (e) => {
       if (e.target.matches('.multi-q')) { const q = e.target.value.trim(); $$('.multi-list label', e.target.closest('.multi')).forEach((l) => { l.hidden = q && !l.textContent.includes(q); }); }
@@ -337,7 +399,7 @@
           ${next ? `<div class="next-ms"><span>${next.emoji || '⏳'}</span><div><b>${esc(next.title)}</b><small class="muted">${fmtDate(next.start, { day: 'numeric', month: 'long', year: 'numeric' })} · ${relDay(next.start)}</small></div></div>` : '<p class="muted">لا محطات.</p>'}
           <hr class="divider">
           <div class="card-title" style="margin-bottom:8px">${icon('database')} مصدر البيانات</div>
-          <p class="muted small">${esc(Store.adapter().label)} ${CFG.DATA_SOURCE === 'local' ? '— يمكنك الربط بـ Supabase أو Google Sheets من config.js' : ''}</p>
+          <p class="muted small">${esc(Store.adapter().label)} ${!Store.isCloud() ? '— يمكنك الربط بـ Supabase أو Google Sheets من config.js' : ''}</p>
         </div>
         <div class="card ov-log">
           <div class="card-title" style="margin-bottom:12px">${icon('list')} سجل التعديلات</div>
@@ -569,7 +631,7 @@
         { key: 'type', label: 'نوع الملف', type: 'select', options: ['ملخص', 'ورقة عمل', 'نموذج حل', 'مراجعة'].map((x) => [x, x]) },
         { key: 'date', label: 'تاريخ النشر', type: 'date' },
         { key: 'tags', label: 'الوسوم', type: 'tags', suggest: allTags },
-        { key: 'url', label: 'رابط الملف (Google Drive / PDF / OneDrive)', type: 'url', full: true, hint: 'روابط Google Drive بصيغة /view تتحول تلقائياً لمعاينة داخل الموقع' },
+        { key: 'url', label: 'الملف: ارفعه أو ألصق رابطاً (Google Drive / PDF / OneDrive)', type: 'upload', full: true, hint: 'الملفات المرفوعة تُحفظ في Supabase Storage ويفتحها أي طالب من أي جهاز. روابط Google Drive بصيغة /view تُعرض كمعاينة داخل الموقع.' },
         { key: 'content', label: 'نص الملخص للمعاينة السريعة', type: 'markdown', full: true }
       ],
       columns: [
@@ -796,7 +858,8 @@
         </section>
 
         <section class="card">
-          <div class="card-title" style="margin-bottom:14px">🔐 تغيير كلمة المرور</div>
+          <div class="card-title" style="margin-bottom:14px">${icon('lock')} تغيير كلمة المرور</div>
+          ${Store.needsCloudLogin() ? `<p class="muted small" style="margin-bottom:12px">أنت مسجّل بحساب Supabase: <b class="en">${esc(Store.authUser() || '')}</b>. تُدار كلمة مرور هذا الحساب من لوحة Supabase ← Authentication ← Users. النموذج أدناه يخص الوضع المحلي فقط.</p>` : ''}
           <form class="form-grid" id="pwForm" autocomplete="off">
             ${fieldHTML({ key: 'cur', label: 'كلمة المرور الحالية', type: 'password', full: true, required: true })}
             ${fieldHTML({ key: 'n1', label: 'كلمة المرور الجديدة', type: 'password', required: true, hint: '8 أحرف على الأقل' })}
@@ -825,13 +888,15 @@
         </section>
 
         <section class="card">
-          <div class="card-title" style="margin-bottom:6px">☁️ الربط بقاعدة بيانات</div>
-          <p class="muted small" style="margin-bottom:12px">المصدر الحالي: <b>${esc(Store.adapter().label)}</b>. غيّر <code class="en">DATA_SOURCE</code> في <code class="en">assets/js/config.js</code> إلى <code class="en">'supabase'</code> أو <code class="en">'sheets'</code> واتبع خطوات README.</p>
+          <div class="card-title" style="margin-bottom:6px">${icon('database')} الربط السحابي (Supabase)</div>
+          <p class="muted small" style="margin-bottom:12px">المصدر الحالي: <b>${esc(Store.adapter().label)}</b>.
+            ${Store.isCloud() ? 'كل حفظ في اللوحة يُنشر تلقائياً ويظهر لكل الزوار خلال ثوانٍ، ورفع الملفات مفعّل.' : 'التعديلات الآن محفوظة على هذا المتصفح فقط ولا تصل للطلاب. أضف <code class="en">SUPABASE_URL</code> و <code class="en">SUPABASE_ANON_KEY</code> في <code class="en">assets/js/config.js</code> ثم انشر الموقع (الخطوات في README).'}</p>
           <div class="row wrap">
-            <button class="btn btn-ghost" id="pullBtn" ${CFG.DATA_SOURCE === 'local' ? 'disabled' : ''}>${icon('download')} سحب من السحابة</button>
-            <button class="btn btn-primary" id="pushBtn" ${CFG.DATA_SOURCE === 'local' ? 'disabled' : ''}>${icon('upload')} نشر إلى السحابة</button>
+            <button class="btn btn-ghost" id="pullBtn" ${!Store.isCloud() ? 'disabled' : ''}>${icon('download')} سحب من السحابة</button>
+            <button class="btn btn-primary" id="pushBtn" ${!Store.isCloud() ? 'disabled' : ''}>${icon('upload')} نشر إلى السحابة</button>
+            ${Store.isCloud() ? `<button class="btn btn-ghost" id="testCloud">${icon('activity')} اختبار الاتصال</button>` : ''}
           </div>
-          ${CFG.DATA_SOURCE !== 'local' ? '<p class="muted small" style="margin-top:10px">✓ كل حفظ في اللوحة يُنشر تلقائياً إلى السحابة.</p>' : ''}
+          <p class="muted small" id="cloudTestOut" style="margin-top:10px"></p>
         </section>
       </div>`;
 
@@ -865,7 +930,19 @@
     $('#resetBtn').onclick = async () => {
       if (await confirmDialog('سيتم حذف كل التعديلات واستعادة البيانات الأولية. صدّر نسخة احتياطية أولاً!', { okText: 'إعادة الضبط' })) { Store.reset(); D = Store.get(); log('إعادة البيانات الأولية'); pushRemote(); toast('تمت إعادة الضبط'); go(); }
     };
-    $('#pullBtn').onclick = async () => { try { setSaveState('syncing'); const ok = await Store.syncFromRemote(); D = Store.get(); setSaveState('ok', ok ? 'تم السحب' : 'لا بيانات سحابية'); go(); } catch (e) { setSaveState('err'); toast(e.message, 'err'); } };
+    $('#pullBtn').onclick = async () => { try { setSaveState('syncing'); const ok = await Store.syncFromRemote({ throwErrors: true }); conflictWarned = false; D = Store.get(); setSaveState('ok', ok ? 'تم السحب' : 'لا بيانات سحابية'); go(); } catch (e) { setSaveState('err'); toast(e.message, 'err'); } };
+    const tc = $('#testCloud');
+    if (tc) tc.onclick = async () => {
+      const out = $('#cloudTestOut'); out.textContent = 'جارٍ الاختبار…';
+      const lines = [];
+      try { const t = await Store.adapter().stamp(); lines.push('✓ قاعدة البيانات: ' + (t ? 'آخر نشر ' + new Date(t).toLocaleString('ar-BH-u-nu-latn') : 'متصلة (لا توجد نسخة منشورة بعد)')); }
+      catch (e) { lines.push('✗ قاعدة البيانات: ' + e.message); }
+      if (Store.canUpload()) {
+        try { await Store.uploadFile(new File(['ok'], 'test.txt', { type: 'text/plain' }), { folder: '_test' }); lines.push('✓ التخزين (Storage): الرفع يعمل'); }
+        catch (e) { lines.push('✗ التخزين (Storage): ' + e.message); }
+      }
+      out.innerHTML = lines.map(esc).join('<br>');
+    };
     $('#pushBtn').onclick = async () => { try { setSaveState('syncing'); await Store.pushToRemote(); setSaveState('ok', 'تم النشر'); toast('تم النشر إلى السحابة ✓'); } catch (e) { setSaveState('err'); toast(e.message, 'err'); } };
   }
 
@@ -878,13 +955,19 @@
     MYP.applyTheme(document.documentElement.dataset.theme);
     $('#themeToggle').onclick = MYP.toggleTheme;
     $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
-    $('#logout').onclick = () => { sessionStorage.removeItem(K.session); location.reload(); };
+    $('#logout').onclick = () => { sessionStorage.removeItem(K.session); Store.signOut(); location.reload(); };
     window.addEventListener('hashchange', go);
     // انتهاء الجلسة
     setInterval(() => { if (!isLoggedIn()) { toast('انتهت الجلسة، يرجى تسجيل الدخول مجدداً', 'info'); setTimeout(() => location.reload(), 1500); } }, 60000);
     // تزامن مع تبويبات أخرى
     Store.subscribe((d) => { D = d; });
-    go();
+    // في الوضع السحابي: نبدأ دائماً من أحدث نسخة منشورة حتى لا نكتب فوق تعديلات جهاز آخر
+    if (Store.isCloud()) {
+      setSaveState('syncing', 'جلب أحدث نسخة…');
+      Store.syncFromRemote({ throwErrors: true })
+        .then((ok) => { D = Store.get(); setSaveState(ok ? 'idle' : 'ok', ok ? '' : 'السحابة فارغة — انشر من الإعدادات'); go(); })
+        .catch((e) => { setSaveState('err', 'تعذر الاتصال بالسحابة'); toast('تعذر الاتصال بالسحابة: ' + e.message, 'err', 6000); go(); });
+    } else { setSaveState('idle'); go(); }
   }
 
   MYP.initTheme();
