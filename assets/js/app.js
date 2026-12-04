@@ -198,6 +198,7 @@
      ====================================================================== */
   function renderHome() {
     renderHero();
+    renderKpis();
     renderStoriesRow();
     renderPulse();
     renderNow();
@@ -221,6 +222,28 @@
     else if (isWeekend) sub = 'عطلة نهاية الأسبوع — استرح، وراجع خطتك للأسبوع القادم بهدوء.';
     $('#heroSub').textContent = sub;
     $('#sectionSelect').innerHTML = D.sections.map((s) => `<option value="${s.id}" ${s.id === state.section ? 'selected' : ''}>${esc(s.myp)} — ${esc(s.name)}</option>`).join('');
+  }
+
+  /** شريط المؤشرات: حصص اليوم، تقييمات الأسبوع، أقرب محطة، نقاط الجواز */
+  function renderKpis() {
+    const el = $('#homeKpis'); if (!el) return;
+    const n = now();
+    const day = nextSchoolDay();
+    const isToday = day && sameDay(day, n);
+    const classes = day ? classPeriods().filter((p, i) => slot(state.section, day.getDay(), i)).length : 0;
+    const week = D.assessments.filter(forSection).filter((a) => { const d = daysBetween(n, parseDate(a.date)); return d >= 0 && d <= 7; });
+    const next = countdownItems('mine').find((c) => c.status !== 'past');
+    const nextDays = next ? Math.max(0, daysBetween(n, next.startD)) : null;
+    const p = Passport.get(); const lv = Passport.level(p.points);
+    const files = (D.files || []).length;
+    const k = (ic, label, val, sub, href) => `<a class="kpi" href="${href}"><span class="kpi-label">${icon(ic)}${label}</span><b class="kpi-val en">${val}</b><small class="kpi-sub">${sub}</small></a>`;
+    el.innerHTML = [
+      k('calendar', isToday ? 'حصص اليوم' : 'حصص اليوم الدراسي القادم', classes, day ? `${DAY_NAMES[day.getDay()]} ${fmtShort(day)}` : '—', '#timetable'),
+      k('flame', 'تقييمات خلال 7 أيام', week.length, week.length ? esc(week.sort((a, b) => a.date.localeCompare(b.date))[0].title) : 'لا تسليمات قريبة', '#home'),
+      k('clock', 'أقرب محطة', nextDays == null ? '—' : nextDays, next ? `${nextDays === 0 ? 'جارية الآن' : 'يوماً'} · ${esc(next.title)}` : 'لا محطات قادمة', '#home'),
+      k('folder', 'ملفات في الخزنة', files, 'ملخصات ونماذج وأوراق عمل', '#vault'),
+      k('idcard', 'نقاط جوازي', p.points, `المستوى: ${esc(lv.cur.name)}`, '#passport')
+    ].join('');
   }
 
   /** بناء القصص: جدول اليوم + التسليمات + مصطلح IB + العد التنازلي + القصص المخصصة */

@@ -19,8 +19,8 @@
   <!-- شريط الإعلانات (يُدار من لوحة التحكم) -->
   <div id="announce" class="announce" hidden></div>
 
-  <!-- ====================== الترويسة ====================== -->
-  <header class="topbar">
+  <!-- ====================== الشريط الجانبي (مساحة العمل) ====================== -->
+  <header class="topbar side" id="side">
     <a href="#home" class="brand" aria-label="الرئيسية">
       <span class="brand-mark">م</span>
       <span class="brand-text">
@@ -29,22 +29,26 @@
       </span>
     </a>
 
+    <button class="search-trigger" id="openPalette" aria-label="بحث سريع">
+      <span data-ic="search"></span><span class="st-label">بحث سريع…</span><kbd>Ctrl K</kbd>
+    </button>
+
     <nav class="nav-desktop" aria-label="التنقل الرئيسي">
-      <a href="#home" data-route="home">الرئيسية</a>
-      <a href="#timetable" data-route="timetable">الجدول</a>
-      <a href="#vault" data-route="vault">الخزنة</a>
-      <a href="#events" data-route="events">الأنشطة</a>
-      <a href="#tools" data-route="tools">أدوات IB</a>
-      <a href="#passport" data-route="passport">جوازي</a>
+      <p class="nav-group">مساحتي</p>
+      <a href="#home" data-route="home"><span data-ic="home"></span><span>الرئيسية</span></a>
+      <a href="#timetable" data-route="timetable"><span data-ic="calendar"></span><span>الجدول</span></a>
+      <a href="#vault" data-route="vault"><span data-ic="folder"></span><span>الخزنة</span></a>
+      <a href="#events" data-route="events"><span data-ic="trophy"></span><span>الأنشطة</span></a>
+      <p class="nav-group">البكالوريا الدولية</p>
+      <a href="#tools" data-route="tools"><span data-ic="sparkles"></span><span>أدوات IB</span></a>
+      <a href="#passport" data-route="passport"><span data-ic="idcard"></span><span>جوازي</span></a>
       <span class="nav-ink" aria-hidden="true"></span>
     </nav>
 
     <div class="top-actions">
-      <button class="search-trigger" id="openPalette" aria-label="بحث سريع">
-        <span data-ic="search"></span><span class="st-label">ابحث عن ملخص، أداة، فعالية…</span><kbd>Ctrl K</kbd>
-      </button>
-      <button class="sos-btn" id="openSOS" title="وضع الإنقاذ السريع">SOS</button>
+      <button class="sos-btn" id="openSOS" title="وضع الإنقاذ السريع"><span data-ic="lifebuoy"></span><span class="sos-label">وضع الإنقاذ</span><span class="sos-tag">SOS</span></button>
       <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي/النهاري" data-theme-icon></button>
+      <a href="admin.html" class="side-admin" title="لوحة التحكم"><span data-ic="lock"></span><span>لوحة التحكم</span></a>
     </div>
   </header>
 
@@ -72,6 +76,9 @@
             <div class="stories" id="storiesRow"></div>
           </div>
         </article>
+
+        <!-- مؤشرات سريعة -->
+        <section class="kpis b-kpis" id="homeKpis" aria-label="مؤشرات اليوم"></section>
 
         <!-- نبض اليوم -->
         <article class="card b-pulse" id="pulse">
