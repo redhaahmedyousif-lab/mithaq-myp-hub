@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="منصة طلاب برنامج السنوات المتوسطة IB MYP — نبض اليوم، الجدول الذكي، خزنة الملخصات، العد التنازلي، وأدوات IB الذكية.">
+  <title>ميثاق MYP — منصة طلاب البكالوريا الدولية</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c5cff'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='64' height='64' rx='18' fill='url(%23g)'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='800'>م</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@500;700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <!-- تطبيق الثيم قبل الرسم لتجنب الوميض -->
+  <script>(function(){try{var t=localStorage.getItem('mithaq-myp:theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"><span></span><i></i></div>
+
+  <!-- شريط الإعلانات (يُدار من لوحة التحكم) -->
+  <div id="announce" class="announce" hidden></div>
+
+  <!-- ====================== الترويسة ====================== -->
+  <header class="topbar glass">
+    <a href="#home" class="brand" aria-label="الرئيسية">
+      <span class="brand-mark">م</span>
+      <span class="brand-text">
+        <strong id="brandName">ميثاق MYP</strong>
+        <small id="brandSchool">برنامج السنوات المتوسطة</small>
+      </span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="التنقل الرئيسي">
+      <a href="#home" data-route="home">الرئيسية</a>
+      <a href="#timetable" data-route="timetable">الجدول</a>
+      <a href="#vault" data-route="vault">الخزنة</a>
+      <a href="#events" data-route="events">الأنشطة</a>
+      <a href="#tools" data-route="tools">أدوات IB</a>
+      <a href="#passport" data-route="passport">جوازي</a>
+      <span class="nav-ink" aria-hidden="true"></span>
+    </nav>
+
+    <div class="top-actions">
+      <button class="search-trigger" id="openPalette" aria-label="بحث سريع">
+        <span data-ic="search"></span><span class="st-label">ابحث عن ملخص، أداة، فعالية…</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="sos-btn" id="openSOS" title="وضع الإنقاذ السريع">SOS</button>
+      <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي/النهاري" data-theme-icon></button>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ====================== الرئيسية (Bento) ====================== -->
+    <section class="view" id="view-home" data-view="home">
+      <div class="bento">
+
+        <!-- الترحيب + كبسولة 5 دقائق قبل الطابور -->
+        <article class="card hero b-hero">
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow" id="heroDate"></p>
+              <h1 class="hero-title"><span id="heroGreeting">صباح الخير</span> <span class="wave">👋</span></h1>
+              <p class="hero-sub" id="heroSub"></p>
+            </div>
+            <div class="hero-section">
+              <label class="label" for="sectionSelect">شعبتي</label>
+              <select class="select" id="sectionSelect"></select>
+            </div>
+          </div>
+          <div class="stories-strip">
+            <p class="strip-label"><span class="live-dot"></span> كبسولة "5 دقائق قبل الطابور"</p>
+            <div class="stories" id="storiesRow"></div>
+          </div>
+        </article>
+
+        <!-- نبض اليوم -->
+        <article class="card b-pulse" id="pulse">
+          <div class="card-head">
+            <div class="card-title"><span class="title-ico" data-ic="activity"></span> نبض اليوم <span class="mood" id="pulseMood"></span></div>
+            <div class="seg" id="pulseTabs" role="tablist">
+              <button role="tab" data-tab="summary" class="active">الملخص</button>
+              <button role="tab" data-tab="missed">ما فاتك</button>
+              <button role="tab" data-tab="alerts">التنبيهات <span class="seg-count" id="alertsCount"></span></button>
+            </div>
+          </div>
+          <div id="pulseBody" class="pulse-body"></div>
+        </article>
+
+        <!-- الحصة الآن / التالية -->
+        <article class="card b-now" id="nowCard"></article>
+
+        <!-- العد التنازلي -->
+        <article class="card b-countdown" id="countdown">
+          <div class="card-head">
+            <div class="card-title"><span class="title-ico" data-ic="clock"></span> العد التنازلي الذكي</div>
+            <div class="row">
+              <div class="seg seg-sm" id="cdScope">
+                <button data-scope="mine" class="active">محطاتي</button>
+                <button data-scope="all">الكل</button>
+              </div>
+              <button class="icon-btn sm" id="cdAll" title="عرض كل المحطات"><span data-ic="list"></span></button>
+            </div>
+          </div>
+          <div id="cdMain"></div>
+          <div class="chips scroll cd-chips" id="cdChips"></div>
+          <div class="year-progress" id="yearProgress"></div>
+        </article>
+
+        <!-- رادار الضغط الدراسي -->
+        <article class="card b-radar" id="radar">
+          <div class="card-head">
+            <div class="card-title"><span class="title-ico" data-ic="target"></span> رادار الضغط الدراسي</div>
+            <div class="seg seg-sm" id="radarWeek">
+              <button data-week="0" class="active">هذا الأسبوع</button>
+              <button data-week="1">القادم</button>
+            </div>
+          </div>
+          <div id="radarBody"></div>
+        </article>
+
+        <!-- مصطلح اليوم -->
+        <article class="card b-term" id="termCard"></article>
+
+        <!-- أدوات سريعة -->
+        <article class="card b-quick">
+          <div class="card-title" style="margin-bottom:14px"><span class="title-ico" data-ic="zap"></span> أدوات في لحظة الحاجة</div>
+          <div class="quick-grid">
+            <a href="#tools/calc" class="quick q1"><span>🧮</span><b>حاسبة المعايير</b><small>من 32 إلى 1–7</small></a>
+            <a href="#tools/inquiry" class="quick q2"><span>🔎</span><b>مولّد الاستقصاء</b><small>أسئلة ذكية فوراً</small></a>
+            <button class="quick q3" data-open-sos><span>🆘</span><b>وضع الإنقاذ</b><small>ليلة الاختبار</small></button>
+            <a href="#tools/wisdom" class="quick q4"><span>🦉</span><b>أخطاء الأبطال</b><small>تعلّم من غيرك</small></a>
+          </div>
+        </article>
+
+        <!-- حكمة اليوم -->
+        <article class="card b-wisdom" id="wisdomSpot"></article>
+      </div>
+    </section>
+
+    <!-- ====================== الجدول الذكي ====================== -->
+    <section class="view" id="view-timetable" data-view="timetable" hidden>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Smart Timetable</p>
+          <h2>الجدول الدراسي الذكي</h2>
+          <p class="muted" id="ttSub"></p>
+        </div>
+        <div class="chips" id="ttSections"></div>
+      </div>
+      <div class="card tt-filters">
+        <span class="label">فلترة المواد</span>
+        <div class="chips scroll" id="ttSubjects"></div>
+      </div>
+      <div class="card tt-card">
+        <div class="tt-grid-wrap"><div id="ttGrid" class="tt-grid"></div></div>
+        <div class="tt-mobile">
+          <div class="seg seg-full" id="ttDayTabs"></div>
+          <div id="ttDayList" class="tt-daylist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== خزنة الملفات ====================== -->
+    <section class="view" id="view-vault" data-view="vault" hidden>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Smart File Vault</p>
+          <h2>خزنة الملفات والملخصات</h2>
+          <p class="muted">المادة ⬅ الوحدة ⬅ المعيار ⬅ نوع الملف — كل شيء في مكانه.</p>
+        </div>
+        <div class="seg" id="vaultMode">
+          <button data-mode="tree" class="active"><span data-ic="folder"></span> مجلدات</button>
+          <button data-mode="list"><span data-ic="list"></span> قائمة</button>
+        </div>
+      </div>
+      <div class="card vault-toolbar">
+        <div class="search-box grow"><span data-ic="search"></span><input class="input" id="vaultSearch" type="search" placeholder="ابحث في العناوين، الوحدات، المحتوى والوسوم…" autocomplete="off"></div>
+        <select class="select" id="vaultSubject"></select>
+        <select class="select" id="vaultCriterion">
+          <option value="all">كل المعايير</option>
+          <option value="A">المعيار A</option><option value="B">المعيار B</option>
+          <option value="C">المعيار C</option><option value="D">المعيار D</option>
+        </select>
+        <select class="select" id="vaultType">
+          <option value="all">كل الأنواع</option>
+          <option>ملخص</option><option>ورقة عمل</option><option>نموذج حل</option><option>مراجعة</option>
+        </select>
+        <div class="chips scroll vault-tags" id="vaultTags"></div>
+      </div>
+      <nav class="crumbs" id="vaultCrumbs" aria-label="مسار المجلدات"></nav>
+      <div id="vaultBody"></div>
+    </section>
+
+    <!-- ====================== الأنشطة والفعاليات ====================== -->
+    <section class="view" id="view-events" data-view="events" hidden>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Activities &amp; Events Hub</p>
+          <h2>بوابة الأنشطة والفعاليات</h2>
+          <p class="muted">رحلات، مبادرات، مجلس الطلبة، ومسابقات — وكل إنجاز يستحق أن يُرى.</p>
+        </div>
+        <div class="chips" id="evCats"></div>
+      </div>
+      <div class="events-layout">
+        <div class="card"><div class="card-title" style="margin-bottom:12px"><span class="title-ico" data-ic="calendar"></span> الفعاليات القادمة</div><div id="evList" class="ev-list"></div>
+          <details class="ev-past"><summary>فعاليات سابقة</summary><div id="evPast" class="ev-list"></div></details>
+        </div>
+        <div>
+          <div class="card-title" style="margin:4px 4px 14px"><span class="title-ico" data-ic="trophy"></span> جدار الإنجازات</div>
+          <div id="achGrid" class="ach-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== أدوات IB الذكية ====================== -->
+    <section class="view" id="view-tools" data-view="tools" hidden>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">IB Smart Tools</p>
+          <h2>أدوات IB الذكية</h2>
+          <p class="muted">أدوات صُممت لتنفعك في اللحظة الحاسمة.</p>
+        </div>
+        <div class="seg" id="toolTabs">
+          <button data-tool="calc" class="active">🧮 الحاسبة</button>
+          <button data-tool="inquiry">🔎 الاستقصاء</button>
+          <button data-tool="wisdom">🦉 أخطاء الأبطال</button>
+          <button data-tool="sos">🆘 الإنقاذ</button>
+        </div>
+      </div>
+      <div id="toolBody"></div>
+    </section>
+
+    <!-- ====================== جواز MYP ====================== -->
+    <section class="view" id="view-passport" data-view="passport" hidden>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">MYP Passport</p>
+          <h2>جواز MYP الخاص بي</h2>
+          <p class="muted">كل تفاعل يقرّبك من وسام جديد. البيانات محفوظة على جهازك فقط.</p>
+        </div>
+      </div>
+      <div id="passportBody"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span id="footText"></span>
+    <a href="admin.html" class="admin-link"><span data-ic="lock"></span> لوحة التحكم</a>
+  </footer>
+
+  <!-- شريط التنقل السفلي للجوال -->
+  <nav class="tabbar glass" aria-label="التنقل">
+    <a href="#home" data-route="home"><span data-ic="home"></span><small>الرئيسية</small></a>
+    <a href="#timetable" data-route="timetable"><span data-ic="calendar"></span><small>الجدول</small></a>
+    <a href="#vault" data-route="vault"><span data-ic="folder"></span><small>الخزنة</small></a>
+    <a href="#events" data-route="events"><span data-ic="trophy"></span><small>الأنشطة</small></a>
+    <a href="#tools" data-route="tools"><span data-ic="sparkles"></span><small>الأدوات</small></a>
+    <a href="#passport" data-route="passport"><span data-ic="idcard"></span><small>جوازي</small></a>
+  </nav>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/seed.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
